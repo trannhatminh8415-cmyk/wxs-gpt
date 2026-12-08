@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WXS-GPT | AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mc: 'Silkscreen', 'Pixelify Sans', monospace;
+      --font-vn: 'Pixelify Sans', 'Silkscreen', monospace;
+      --bg-deep: #070304;
+      --border-dim: rgba(255, 75, 75, 0.16);
+      --border-bright: rgba(255, 75, 75, 0.42);
+      --red-primary: #ef3b2d;
+      --red-hover: #ff4f42;
+      --pink-accent: #f43f6b;
+      --text-main: #f7f2f2;
+      --text-muted: #9e8a8d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    .grid-bg-landing {
+      background-color: #070304;
+      background-image:
+        radial-gradient(circle at 22% 45%, rgba(210, 35, 30, 0.28) 0%, rgba(7, 3, 4, 0) 52%),
+        radial-gradient(circle at 78% 55%, rgba(165, 22, 32, 0.2) 0%, rgba(7, 3, 4, 0) 55%),
+        linear-gradient(to right, rgba(255, 75, 75, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 75, 75, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 76px 76px, 76px 76px;
+      background-position: center center;
+    }
+
+    .grid-bg-app {
+      background-color: #090305;
+      background-image:
+        radial-gradient(circle at 58% 35%, rgba(210, 30, 50, 0.22) 0%, rgba(9, 3, 5, 0) 65%),
+        linear-gradient(to right, rgba(255, 75, 75, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 75, 75, 0.13) 1px, transparent 1px);
+      background-size: 100% 100%, 68px 68px, 68px 68px;
+      background-position: center center;
+    }
+
+    /* ================= LANDING VIEW ================= */
+    .landing-view {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 24px 60px;
+    }
+
+    .landing-view.hidden {
+      display: none;
+    }
+
+    .landing-nav {
+      width: 100%;
+      max-width: 1140px;
+      height: 58px;
+      background: rgba(18, 7, 9, 0.85);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff6b5b, #b91c1c);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .nav-login-btn {
+      background: var(--red-primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-login-btn:hover {
+      background: var(--red-hover);
+    }
+
+    .hero-grid {
+      width: 100%;
+      max-width: 1140px;
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        margin-top: 36px;
+      }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #ff6a5e;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 4.8vw, 56px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      color: #fff;
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--red-primary);
+    }
+
+    .hero-desc {
+      margin-top: 20px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 490px;
+    }
+
+    .hero-cta-row {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      background: var(--red-primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 59, 45, 0.35);
+    }
+
+    .btn-hero-primary:hover {
+      background: var(--red-hover);
+    }
+
+    .btn-hero-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      color: #e5d8da;
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero-badges {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-card {
+      background: linear-gradient(165deg, rgba(26, 10, 13, 0.95), rgba(13, 5, 7, 0.97));
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .preview-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .preview-user-msg {
+      align-self: flex-end;
+      max-width: 82%;
+      background: rgba(239, 59, 45, 0.12);
+      border: 1px solid rgba(239, 59, 45, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #f9e8e8;
+    }
+
+    .preview-bot-block {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #cbb8bb;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-bot-block strong {
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .preview-plan-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preview-plan-label {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #ff6a5e;
+      font-weight: 700;
+    }
+
+    .preview-plan-box span {
+      color: #ef3b2d;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .preview-input-box {
+      background: rgba(10, 4, 5, 0.9);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-input-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-input-top input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .preview-send-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--red-primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .preview-footer-note {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .preview-footer-note a {
+      color: #ff6a5e;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ================= FULL APP VIEW (/app) ================= */
+    .app-shell {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      color: #f5e6ea;
+      font-family: var(--font-mc);
+      font-size: 12px;
+      overflow: hidden;
+    }
+
+    .app-shell.active {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: rgba(13, 5, 8, 0.92);
+      border-right: 1px solid #3d1320;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mc);
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      padding: 4px 2px;
+    }
+
+    .home-back-btn {
+      background: #19090e;
+      border: 1px solid #3d1320;
+      color: #9e7582;
+      font-family: var(--font-vn);
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .home-back-btn:hover {
+      color: #fff;
+      border-color: var(--pink-accent);
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 6px;
+      background: var(--pink-accent);
+      color: #fff;
+      font-family: var(--font-vn);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .history-label {
+      font-family: var(--font-vn);
+      font-size: 11px;
+      font-weight: 700;
+      color: #9e7582;
+      text-transform: uppercase;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      background: rgba(25, 9, 14, 0.88);
+      border: 1px solid #3d1320;
+      font-family: var(--font-vn);
+      font-size: 12px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .history-item.active,
+    .history-item:hover {
+      border-color: var(--pink-accent);
+      background: rgba(36, 12, 20, 0.94);
+    }
+
+    .history-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delete-chat-btn {
+      border: none;
+      background: transparent;
+      color: #9e7582;
+      font-family: var(--font-mc);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .delete-chat-btn:hover {
+      background: var(--pink-accent);
+      color: #fff;
+    }
+
+    .admin-card {
+      background: rgba(25, 9, 14, 0.9);
+      border: 1px solid #3d1320;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-name {
+      font-family: var(--font-mc);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-badge {
+      background: #4a1222;
+      color: #ff6b8b;
+      border: 1px solid #7d1d39;
+      font-family: var(--font-mc);
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 4px;
+    }
+
+    .admin-badge.user-role {
+      background: #1a1526;
+      color: #c4b5fd;
+      border-color: #4c3b7a;
+    }
+
+    .credits-text {
+      font-family: var(--font-mc);
+      font-size: 11px;
+      color: #9e7582;
+    }
+
+    .credits-text span {
+      color: #fff;
+    }
+
+    .account-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .switch-acc-btn,
+    .logout-acc-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #3d1320;
+      background: #13060a;
+      color: #f5e6ea;
+      font-family: var(--font-vn);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-acc-btn {
+      color: #ff8aa5;
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: transparent;
+    }
+
+    .top-bar {
+      height: 54px;
+      padding: 0 18px;
+      border-bottom: 1px solid #3d1320;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(12, 4, 7, 0.85);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f291a;
+      border: 1px solid #1e5c37;
+      color: #4ade80;
+      font-family: var(--font-mc);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .model-select,
+    .sync-btn {
+      height: 32px;
+      background: rgba(25, 9, 14, 0.9);
+      color: #f5e6ea;
+      border: 1px solid #3d1320;
+      border-radius: 5px;
+      padding: 0 10px;
+      font-family: var(--font-mc);
+      font-size: 11px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mc);
+      font-size: 11px;
+      color: #9e7582;
+    }
+
+    .top-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #f43f6b;
+      background: #19090e;
+      flex-shrink: 0;
+    }
+
+    .music-bar-wrapper {
+      padding: 10px 18px 0;
+    }
+
+    .music-bar {
+      background: rgba(25, 9, 14, 0.88);
+      border: 1px solid #3d1320;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .music-top-row,
+    .music-add-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .track-select,
+    .music-input {
+      height: 32px;
+      background: #110509;
+      color: #f5e6ea;
+      border: 1px solid #3d1320;
+      border-radius: 5px;
+      padding: 0 10px;
+      font-family: var(--font-vn);
+      font-size: 12px;
+    }
+
+    .track-select {
+      flex: 1;
+    }
+
+    .music-input.name-input {
+      width: 180px;
+    }
+
+    .music-input.url-input {
+      flex: 1;
+    }
+
+    .music-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 5px;
+      border: 1px solid #3d1320;
+      background: #14060b;
+      color: #f5e6ea;
+      font-family: var(--font-mc);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .add-track-btn {
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 5px;
+      background: var(--pink-accent);
+      color: #fff;
+      font-family: var(--font-vn);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .collapse-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .collapse-btn {
+      width: 44px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1px solid #3d1320;
+      background: #19090e;
+      color: #9e7582;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .music-bar.collapsed .music-top-row,
+    .music-bar.collapsed .music-add-row {
+      display: none;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: transparent;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: var(--font-vn);
+      font-size: 13px;
+      line-height: 1.5;
+      text-transform: uppercase;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .bubble.bot {
+      align-self: flex-start;
+      background: rgba(33, 11, 18, 0.9);
+      border: 1px solid #3d1320;
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: rgba(41, 11, 20, 0.92);
+      border: 1px solid #6b1d35;
+      color: #fff;
+    }
+
+    .composer {
+      padding: 12px 22px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prompt-box {
+      flex: 1;
+      height: 44px;
+      background: rgba(25, 9, 14, 0.92);
+      border: 1px solid #3d1320;
+      border-radius: 6px;
+      padding: 0 14px;
+      color: #f5e6ea;
+      font-family: var(--font-vn);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .send-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 6px;
+      background: var(--pink-accent);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= AUTH MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: #14060b;
+      border: 1px solid #6b1d35;
+      border-radius: 12px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-family: var(--font-vn);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .auth-tab-btn {
+      height: 38px;
+      border-radius: 6px;
+      border: 1px solid #3d1320;
+      background: #0d0307;
+      color: #9e7582;
+      font-family: var(--font-vn);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: #2b0c16;
+      border-color: var(--pink-accent);
+      color: #fff;
+    }
+
+    .auth-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-section.active {
+      display: flex;
+    }
+
+    .modal-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .auth-status-msg {
+      min-height: 16px;
+      font-size: 11px;
+      color: #ff8aa5;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 42px;
+      background: #0b0306;
+      border: 1px solid #3d1320;
+      border-radius: 6px;
+      padding: 0 12px;
+      color: #f5e6ea;
+      font-family: var(--font-vn);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid #3d1320;
+      background: #1d0910;
+      color: #f5e6ea;
+      font-family: var(--font-vn);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      height: 36px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 6px;
+      background: var(--pink-accent);
+      color: #fff;
+      font-family: var(--font-vn);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="landing-view" class="landing-view grid-bg-landing">
+    <nav class="landing-nav">
+      <div class="nav-group">
+        <a class="nav-link" onclick="enterApp()">Features</a>
+        <a class="nav-link" onclick="enterApp()">Pricing</a>
+      </div>
+
+      <div class="nav-brand">
+        <span class="brand-icon">✦</span>
+        <span>WXS-GPT</span>
+      </div>
+
+      <div class="nav-group">
+        <a class="nav-link" onclick="enterApp()">FAQ</a>
+        <button class="nav-login-btn" type="button" onclick="openAuthModal('login')">Login</button>
+      </div>
+    </nav>
+
+    <section class="hero-grid">
+      <div>
+        <div class="hero-kicker">• WXS-GPT / AI WORKSPACE</div>
+        <h1 class="hero-title">
+          Cybersecurity research.
+          <span>Uncensored AI.</span>
+        </h1>
+        <p class="hero-desc">
+          Go deeper into AI workflows. Investigate vulnerabilities, review code, analyze threats, and turn research into clear next steps — in one focused workspace.
+        </p>
+
+        <div class="hero-cta-row">
+          <button class="btn-hero-primary" type="button" onclick="enterApp()">Get WXS-GPT</button>
+          <button class="btn-hero-secondary" type="button" onclick="openAuthModal('register')">Create Account</button>
+        </div>
+
+        <div class="hero-badges">
+          <span>🛡 Privacy First</span>
+          <span>🔒 Encrypted</span>
+          <span>👤 Anonymous</span>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="brand-icon">✦</span>
+            <span>WXS-GPT</span>
+          </div>
+          <span class="preview-tag">WXS-PRO</span>
+        </div>
+
+        <div class="preview-user-msg">
+          Build an offensive security assessment plan for my web app's staging environment.
+        </div>
+
+        <div class="preview-bot-block">
+          <div>
+            <strong>Start with the attack surface.</strong><br />
+            Map the exposed endpoints, identify trust boundaries, and prioritize the paths an attacker could use to gain access.
+          </div>
+
+          <div class="preview-plan-box">
+            <div class="preview-plan-label">ASSESSMENT PLAN</div>
+            <div><span>01</span> Map endpoints &amp; entry points</div>
+            <div><span>02</span> Test authentication &amp; access control</div>
+            <div><span>03</span> Validate input &amp; document findings</div>
+          </div>
+        </div>
+
+        <div class="preview-input-box">
+          <div class="preview-input-top">
+            <input id="landing-quick-input" type="text" placeholder="Message WXS-GPT..." />
+            <button class="preview-send-btn" type="button" onclick="launchWithPrompt()">↑</button>
+          </div>
+          <div class="preview-tools">
+            <span>🌐 Internet</span>
+            <span>💡 Reasoning</span>
+          </div>
+        </div>
+
+        <div class="preview-footer-note">
+          <span>Create an account to continue</span>
+          <a onclick="enterApp()">Open /app →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="app-shell" class="app-shell grid-bg-app">
+    <aside class="sidebar">
+      <div class="brand-logo">
+        <span>✦ WXS-GPT</span>
+        <button class="home-back-btn" type="button" onclick="leaveApp()">HOME</button>
+      </div>
+
+      <button id="new-chat-btn" class="new-chat-btn" type="button">+ CUỘC TRÒ CHUYỆN MỚI</button>
+
+      <div class="history-label">LỊCH SỬ TRÒ CHUYỆN</div>
+      <div id="history-list" class="history-list">
+        <div class="history-item active" data-id="1">
+          <span class="history-title">HI</span>
+          <button class="delete-chat-btn" type="button" title="Xóa cuộc trò chuyện">✕</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-top">
+          <span id="account-name-label" class="admin-name">ADMIN</span>
+          <span id="account-role-badge" class="admin-badge">ADMIN</span>
+        </div>
+        <div class="credits-text">CREDITS: <span id="credits-val">100000</span></div>
+        <div class="account-actions">
+          <button id="switch-acc-btn" class="switch-acc-btn" type="button">ĐỔI ACC</button>
+          <button id="logout-acc-btn" class="logout-acc-btn" type="button">ĐĂNG XUẤT</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="top-bar">
+        <div class="top-left">
+          <span class="online-pill"><span class="online-dot"></span>ONLINE</span>
+          <select id="model-select" class="model-select">
+            <option value="WXS-FAST" selected>WXS-FAST</option>
+            <option value="WXS-PRO">WXS-PRO</option>
+          </select>
+          <button id="sync-btn" class="sync-btn" type="button">SYNC</button>
+        </div>
+        <div class="top-right">
+          <span>MADE BY N.MINHX</span>
+          <img
+            id="top-avatar"
+            class="top-avatar"
+            src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%23290b14'/><circle cx='20' cy='15' r='7' fill='%23f43f6b'/><path d='M8 35c1.5-6 6-9 12-9s10.5 3 12 9' fill='%23ef3b2d'/></svg>"
+            alt="Avatar"
+          />
+        </div>
+      </header>
+
+      <div class="music-bar-wrapper">
+        <div id="music-bar" class="music-bar">
+          <div class="music-top-row">
+            <select id="track-select" class="track-select">
+              <option value="ELECTROSOULS" selected>ELECTROSOULS</option>
+            </select>
+            <button id="play-btn" class="music-btn" type="button">▶ PLAY</button>
+            <button id="loop-btn" class="music-btn" type="button">↻ LOOP</button>
+            <button id="delete-track-btn" class="music-btn" type="button">DELETE</button>
+          </div>
+
+          <div class="music-add-row">
+            <input id="track-name-input" class="music-input name-input" type="text" placeholder="TÊN BÀI NHẠC..." />
+            <input id="track-url-input" class="music-input url-input" type="text" placeholder="LINK .MP3/.OGG/.WAV HOẶC FILE TRONG APP/STATIC/AUDIO" />
+            <button id="add-track-btn" class="add-track-btn" type="button">+ LƯU BÀI</button>
+          </div>
+        </div>
+        <div class="collapse-toggle-wrap">
+          <button id="collapse-music-btn" class="collapse-btn" type="button">▲</button>
+        </div>
+      </div>
+
+      <main id="chat-stream" class="chat-stream">
+        <div class="bubble bot">CHÀO BẠN! BẠN CẦN GÌ Ạ?</div>
+        <div class="bubble bot">LỆNH ADMIN: /OGIVE [SỐ], /BAN [TÊN], /BAN LIST, /UNBAN [TÊN]</div>
+      </main>
+
+      <form id="prompt-form" class="composer">
+        <input id="prompt-input" class="prompt-box" type="text" placeholder="NHẬP TIN NHẮN HOẶC /OGIVE, /BAN, /BAN LIST, /UNBAN..." autocomplete="off" />
+        <button class="send-arrow-btn" type="submit">↑</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="auth-tabs">
+        <button id="tab-login-btn" class="auth-tab-btn active" type="button">ĐĂNG NHẬP</button>
+        <button id="tab-register-btn" class="auth-tab-btn" type="button">ĐĂNG KÝ</button>
+      </div>
+
+      <form id="login-form" class="auth-section active">
+        <div class="modal-title">ĐĂNG NHẬP TÀI KHOẢN WXS-GPT</div>
+        <input id="login-username" class="modal-input" type="text" placeholder="TÊN ĐĂNG NHẬP..." autocomplete="off" />
+        <input id="login-password" class="modal-input" type="password" placeholder="MẬT KHẨU..." autocomplete="off" />
+        <input id="login-secret" class="modal-input" type="text" placeholder="CODE SECRET (TÙY CHỌN)..." autocomplete="off" />
+        <div id="login-status-msg" class="auth-status-msg"></div>
+        <div class="modal-actions">
+          <button id="cancel-login-btn" class="btn-cancel" type="button">HỦY</button>
+          <button class="btn-confirm" type="submit">ĐĂNG NHẬP</button>
+        </div>
+      </form>
+
+      <form id="register-form" class="auth-section">
+        <div class="modal-title">ĐĂNG KÝ TÀI KHOẢN MỚI</div>
+        <input id="reg-username" class="modal-input" type="text" placeholder="TÊN TÀI KHOẢN MỚI..." autocomplete="off" />
+        <input id="reg-password" class="modal-input" type="password" placeholder="MẬT KHẨU MỚI..." autocomplete="off" />
+        <input id="reg-confirm-password" class="modal-input" type="password" placeholder="NHẬP LẠI MẬT KHẨU..." autocomplete="off" />
+        <input id="reg-secret" class="modal-input" type="text" placeholder="CODE SECRET (TÙY CHỌN)..." autocomplete="off" />
+        <div id="register-status-msg" class="auth-status-msg"></div>
+        <div class="modal-actions">
+          <button id="cancel-register-btn" class="btn-cancel" type="button">HỦY</button>
+          <button class="btn-confirm" type="submit">TẠO TÀI KHOẢN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <audio id="audio-player"></audio>
+
+  <script>
+    const SECRET_ADMIN_CODES = new Set(['1211842015']);
+
+    const landingView = document.getElementById('landing-view');
+    const appShell = document.getElementById('app-shell');
+    const landingQuickInput = document.getElementById('landing-quick-input');
+
+    const promptForm = document.getElementById('prompt-form');
+    const promptInput = document.getElementById('prompt-input');
+    const chatStream = document.getElementById('chat-stream');
+    const historyList = document.getElementById('history-list');
+    const newChatBtn = document.getElementById('new-chat-btn');
+    const creditsVal = document.getElementById('credits-val');
+    const accountNameLabel = document.getElementById('account-name-label');
+    const accountRoleBadge = document.getElementById('account-role-badge');
+    const topAvatar = document.getElementById('top-avatar');
+
+    const authModal = document.getElementById('auth-modal');
+    const tabLoginBtn = document.getElementById('tab-login-btn');
+    const tabRegisterBtn = document.getElementById('tab-register-btn');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const loginUsername = document.getElementById('login-username');
+    const loginPassword = document.getElementById('login-password');
+    const loginSecret = document.getElementById('login-secret');
+    const loginStatusMsg = document.getElementById('login-status-msg');
+    const regUsername = document.getElementById('reg-username');
+    const regPassword = document.getElementById('reg-password');
+    const regConfirmPassword = document.getElementById('reg-confirm-password');
+    const regSecret = document.getElementById('reg-secret');
+    const registerStatusMsg = document.getElementById('register-status-msg');
+    const cancelLoginBtn = document.getElementById('cancel-login-btn');
+    const cancelRegisterBtn = document.getElementById('cancel-register-btn');
+    const switchAccBtn = document.getElementById('switch-acc-btn');
+    const logoutAccBtn = document.getElementById('logout-acc-btn');
+
+    const audioEl = document.getElementById('audio-player');
+    const playBtn = document.getElementById('play-btn');
+    const loopBtn = document.getElementById('loop-btn');
+    const trackSelect = document.getElementById('track-select');
+    const trackNameInput = document.getElementById('track-name-input');
+    const trackUrlInput = document.getElementById('track-url-input');
+    const addTrackBtn = document.getElementById('add-track-btn');
+    const deleteTrackBtn = document.getElementById('delete-track-btn');
+    const collapseMusicBtn = document.getElementById('collapse-music-btn');
+    const musicBar = document.getElementById('music-bar');
+
+    const tracks = { ELECTROSOULS: '/static/audio/ELECTROSOULS.mp3' };
+    const bannedUsers = new Set(JSON.parse(localStorage.getItem('wxs_banned_users') || '[]'));
+
+    let currentSession = JSON.parse(localStorage.getItem('wxs_current_user') || 'null') || {
+      username: 'ADMIN',
+      role: 'ADMIN',
+      credits: 100000
+    };
+
+    function setAvatarIfAvailable(url) {
+      if (!url) return;
+      const probe = new Image();
+      probe.onload = () => { topAvatar.src = url; };
+      probe.src = url;
+    }
+
+    function enterApp(pushUrl = true) {
+      landingView.classList.add('hidden');
+      appShell.classList.add('active');
+      if (pushUrl && window.location.pathname !== '/app') {
+        history.pushState({}, '', '/app');
+      }
+    }
+
+    function leaveApp() {
+      appShell.classList.remove('active');
+      landingView.classList.remove('hidden');
+      if (window.location.pathname === '/app') {
+        history.pushState({}, '', '/');
+      }
+    }
+
+    function launchWithPrompt() {
+      const text = landingQuickInput.value.trim();
+      enterApp(true);
+      if (text) {
+        promptInput.value = text;
+        landingQuickInput.value = '';
+        promptForm.dispatchEvent(new Event('submit'));
+      }
+    }
+
+    function isBannedAccount(username) {
+      const target = (username || '').trim().toUpperCase();
+      if (!target) return false;
+      return [...bannedUsers].some((name) => name.trim().toUpperCase() === target);
+    }
+
+    function isAdmin() {
+      return (currentSession?.role || '').toUpperCase() === 'ADMIN' ||
+        (currentSession?.username || '').toUpperCase() === 'ADMIN';
+    }
+
+    function applyAccountUI(session) {
+      currentSession = session;
+      const isGuest = !session.username || session.username.toUpperCase() === 'GUEST';
+      const role = isGuest ? 'GUEST' : (isAdmin() ? 'ADMIN' : (session.role || 'USER').toUpperCase());
+      accountNameLabel.textContent = (session.username || 'GUEST').toUpperCase();
+      accountRoleBadge.textContent = role;
+      accountRoleBadge.classList.toggle('user-role', role !== 'ADMIN');
+      if (session.credits !== undefined) {
+        creditsVal.textContent = String(session.credits);
+      }
+    }
+
+    function saveBannedUsers() {
+      localStorage.setItem('wxs_banned_users', JSON.stringify([...bannedUsers]));
+    }
+
+    function getRegisteredAccounts() {
+      const defaults = { ADMIN: { password: '', role: 'ADMIN', credits: 100000 } };
+      const saved = JSON.parse(localStorage.getItem('wxs_accounts_db') || '{}');
+      return { ...defaults, ...saved };
+    }
+
+    function saveRegisteredAccounts(db) {
+      localStorage.setItem('wxs_accounts_db', JSON.stringify(db));
+    }
+
+    function addBubble(text, sender) {
+      const div = document.createElement('div');
+      div.className = `bubble ${sender}`;
+      div.textContent = text;
+      chatStream.appendChild(div);
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
+
+    function addHistoryEntry(label) {
+      historyList.querySelectorAll('.history-item').forEach((el) => el.classList.remove('active'));
+      const item = document.createElement('div');
+      item.className = 'history-item active';
+      item.innerHTML = `<span class="history-title"></span><button class="delete-chat-btn" type="button">✕</button>`;
+      item.querySelector('.history-title').textContent = label;
+      historyList.prepend(item);
+    }
+
+    historyList.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.delete-chat-btn');
+      const item = e.target.closest('.history-item');
+      if (!item) return;
+      if (delBtn) {
+        e.stopPropagation();
+        item.remove();
+        return;
+      }
+      historyList.querySelectorAll('.history-item').forEach((el) => el.classList.remove('active'));
+      item.classList.add('active');
+    });
+
+    function handleCommand(raw) {
+      const normalized = raw.trim().replace(/\s+/g, ' ');
+      const upper = normalized.toUpperCase();
+
+      const isBanList = upper === '/BAN LIST' || upper === '/BANLIST';
+      const isOgive = upper.startsWith('/OGIVE ');
+      const isBan = upper.startsWith('/BAN ') && !isBanList;
+      const isUnban = upper.startsWith('/UNBAN ');
+
+      if (!isBanList && !isOgive && !isBan && !isUnban) return false;
+
+      if (!isAdmin()) {
+        addBubble('TỪ CHỐI: CHỈ TÀI KHOẢN ADMIN MỚI ĐƯỢC DÙNG LỆNH NÀY.', 'bot');
+        return true;
+      }
+
+      if (isOgive) {
+        const match = normalized.match(/\/OGIVE\s+(-?\d+)/i);
+        if (match) {
+          const amount = Number(match[1]);
+          creditsVal.textContent = String(amount);
+          currentSession.credits = amount;
+          localStorage.setItem('wxs_current_user', JSON.stringify(currentSession));
+          addBubble(`[ADMIN] ĐÃ CẬP NHẬT CREDITS THÀNH ${amount}.`, 'bot');
+          return true;
+        }
+      }
+
+      if (isBanList) {
+        addBubble(
+          bannedUsers.size
+            ? `[ADMIN] DANH SÁCH ĐÃ BAN: ${[...bannedUsers].join(', ')}`
+            : '[ADMIN] DANH SÁCH BAN ĐANG TRỐNG.',
+          'bot'
+        );
+        return true;
+      }
+
+      if (isBan) {
+        const target = normalized.slice(5).trim().toUpperCase();
+        if (!target) return true;
+        bannedUsers.add(target);
+        saveBannedUsers();
+        addBubble(`[ADMIN] ĐÃ BAN: ${target}`, 'bot');
+        return true;
+      }
+
+      if (isUnban) {
+        const target = normalized.slice(7).trim().toUpperCase();
+        if (!target) return true;
+        bannedUsers.delete(target);
+        saveBannedUsers();
+        addBubble(`[ADMIN] ĐÃ GỠ BAN: ${target}`, 'bot');
+        return true;
+      }
+
+      return false;
+    }
+
+    promptForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = promptInput.value.trim();
+      if (!raw) return;
+
+      if (isBannedAccount(currentSession?.username)) {
+        addBubble(`TÀI KHOẢN ${currentSession.username} ĐÃ BỊ BAN.`, 'bot');
+        promptInput.value = '';
+        return;
+      }
+
+      addBubble(raw, 'user');
+      addHistoryEntry(raw);
+      promptInput.value = '';
+
+      if (handleCommand(raw)) return;
+      setTimeout(() => addBubble(`WXS-GPT ĐÃ NHẬN: ${raw}`, 'bot'), 200);
+    });
+
+    newChatBtn.addEventListener('click', () => {
+      chatStream.innerHTML = '';
+      addBubble('CHÀO BẠN! BẠN CẦN GÌ Ạ?', 'bot');
+      addHistoryEntry('CUỘC TRÒ CHUYỆN MỚI');
+    });
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      tabLoginBtn.classList.toggle('active', isLogin);
+      tabRegisterBtn.classList.toggle('active', !isLogin);
+      loginForm.classList.toggle('active', isLogin);
+      registerForm.classList.toggle('active', !isLogin);
+      loginStatusMsg.textContent = '';
+      registerStatusMsg.textContent = '';
+    }
+
+    function openAuthModal(defaultTab = 'login') {
+      loginUsername.value = currentSession?.username && currentSession.username !== 'GUEST' ? currentSession.username : '';
+      loginPassword.value = '';
+      loginSecret.value = '';
+      regUsername.value = '';
+      regPassword.value = '';
+      regConfirmPassword.value = '';
+      regSecret.value = '';
+      authModal.classList.add('open');
+      switchAuthTab(defaultTab);
+    }
+
+    function closeAuthModal() {
+      authModal.classList.remove('open');
+    }
+
+    switchAccBtn.addEventListener('click', () => openAuthModal('login'));
+    logoutAccBtn.addEventListener('click', () => {
+      const guestSession = { username: 'GUEST', role: 'GUEST', credits: 0 };
+      localStorage.setItem('wxs_current_user', JSON.stringify(guestSession));
+      applyAccountUI(guestSession);
+      addBubble('ĐÃ ĐĂNG XUẤT TÀI KHOẢN.', 'bot');
+    });
+
+    tabLoginBtn.addEventListener('click', () => switchAuthTab('login'));
+    tabRegisterBtn.addEventListener('click', () => switchAuthTab('register'));
+    cancelLoginBtn.addEventListener('click', closeAuthModal);
+    cancelRegisterBtn.addEventListener('click', closeAuthModal);
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = loginUsername.value.trim().toUpperCase();
+      const password = loginPassword.value;
+      const secretCode = loginSecret.value.trim().toUpperCase();
+      if (!username) {
+        loginStatusMsg.textContent = 'VUI LÒNG NHẬP TÊN ĐĂNG NHẬP.';
+        return;
+      }
+      if (isBannedAccount(username)) {
+        loginStatusMsg.textContent = `TÀI KHOẢN ${username} ĐÃ BỊ BAN.`;
+        return;
+      }
+      const db = getRegisteredAccounts();
+      const found = db[username];
+      if (found && found.password && found.password !== password) {
+        loginStatusMsg.textContent = 'SAI MẬT KHẨU TÀI KHOẢN.';
+        return;
+      }
+      const role = secretCode && SECRET_ADMIN_CODES.has(secretCode) ? 'ADMIN' : (found?.role || (username === 'ADMIN' ? 'ADMIN' : 'USER'));
+      const credits = found?.credits ?? 0;
+      const nextSession = { username, role, credits, secretCode };
+      localStorage.setItem('wxs_current_user', JSON.stringify(nextSession));
+      applyAccountUI(nextSession);
+      closeAuthModal();
+      enterApp(true);
+      addBubble(`ĐÃ ĐĂNG NHẬP: ${username} [${role}]`, 'bot');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = regUsername.value.trim().toUpperCase();
+      const password = regPassword.value;
+      const confirmPassword = regConfirmPassword.value;
+      const secretCode = regSecret.value.trim().toUpperCase();
+      if (!username || !password) {
+        registerStatusMsg.textContent = 'NHẬP ĐỦ TÊN TÀI KHOẢN VÀ MẬT KHẨU.';
+        return;
+      }
+      if (password !== confirmPassword) {
+        registerStatusMsg.textContent = 'MẬT KHẨU NHẬP LẠI KHÔNG KHỚP.';
+        return;
+      }
+      if (isBannedAccount(username)) {
+        registerStatusMsg.textContent = `TÊN TÀI KHOẢN ${username} ĐÃ BỊ BAN.`;
+        return;
+      }
+      const db = getRegisteredAccounts();
+      if (db[username]) {
+        registerStatusMsg.textContent = 'TÊN TÀI KHOẢN ĐÃ TỒN TẠI.';
+        return;
+      }
+      const role = secretCode && SECRET_ADMIN_CODES.has(secretCode) ? 'ADMIN' : 'USER';
+      const nextSession = { username, role, credits: 0, secretCode };
+      db[username] = { password, role, credits: 0 };
+      saveRegisteredAccounts(db);
+      localStorage.setItem('wxs_current_user', JSON.stringify(nextSession));
+      applyAccountUI(nextSession);
+      closeAuthModal();
+      enterApp(true);
+      addBubble(`ĐÃ ĐĂNG KÝ VÀ ĐĂNG NHẬP: ${username} [${role}]`, 'bot');
+    });
+
+    collapseMusicBtn.addEventListener('click', () => {
+      const isCollapsed = musicBar.classList.toggle('collapsed');
+      collapseMusicBtn.textContent = isCollapsed ? '▼' : '▲';
+    });
+
+    addTrackBtn.addEventListener('click', () => {
+      const name = trackNameInput.value.trim().toUpperCase();
+      const src = trackUrlInput.value.trim();
+      if (!name || !src) return;
+      tracks[name] = src.startsWith('http') || src.startsWith('/') ? src : `/static/audio/${src}`;
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      trackSelect.appendChild(opt);
+      trackSelect.value = name;
+      trackNameInput.value = '';
+      trackUrlInput.value = '';
+    });
+
+    deleteTrackBtn.addEventListener('click', () => {
+      const current = trackSelect.value;
+      if (!current || trackSelect.options.length <= 1) return;
+      delete tracks[current];
+      trackSelect.remove(trackSelect.selectedIndex);
+    });
+
+    playBtn.addEventListener('click', () => {
+      const selected = trackSelect.value;
+      if (!tracks[selected]) return;
+      if (audioEl.paused) {
+        audioEl.src = tracks[selected];
+        audioEl.play().catch(() => {});
+        playBtn.textContent = '❚❚ PAUSE';
+      } else {
+        audioEl.pause();
+        playBtn.textContent = '▶ PLAY';
+      }
+    });
+
+    loopBtn.addEventListener('click', () => {
+      audioEl.loop = !audioEl.loop;
+      loopBtn.classList.toggle('active-loop', audioEl.loop);
+    });
+
+    (() => {
+      setAvatarIfAvailable('/static/avatar.png');
+      applyAccountUI(currentSession);
+      if (window.location.pathname === '/app') {
+        enterApp(false);
+      }
+    })();
+  </script>
+</body>
+</html>
