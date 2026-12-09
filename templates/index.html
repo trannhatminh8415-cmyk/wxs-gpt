@@ -1073,7 +1073,7 @@
             <div class="wxs-input-mock-bar">
               <div class="wxs-chips">
                 <span class="wxs-chip">🌐 Internet</span>
-                <span class="wxs-chip">✧ Deep Reasoning (4x)</span>
+                <span class="wxs-chip">✧ Deep Reasoning (10x)</span>
               </div>
               <button type="button" class="wxs-send-mock" data-open-chat>↑</button>
             </div>
@@ -1725,7 +1725,7 @@
           for (const m of merged) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 4x)" : m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 10x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
@@ -1741,7 +1741,7 @@
           for (const m of fallbackList) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 4x)" : m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 10x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {

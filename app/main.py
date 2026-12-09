@@ -15,24 +15,36 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-# ==================== ĐƯỜNG DẪN & KHỞI TẠO THƯ MỤC ====================
+# ==================== ĐƯỜNG DẪN & KHỞI TẠO THƯ MỤC (HỖ TRỢ RENDER DISK) ====================
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-AUDIO_DIR = BASE_DIR / "audio"
 STATIC_DIR = BASE_DIR / "static"
 TEMPLATES_DIR = BASE_DIR / "templates"
 
-DATA_DIR.mkdir(parents=True, exist_ok=True)
-AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+def _resolve_persistent_dir(env_var: str, fallback_dir: Path, disk_subdir: str) -> Path:
+    explicit = (os.getenv(env_var) or "").strip()
+    if explicit:
+        return Path(explicit)
+    disk_mount = (os.getenv("WXS_DATA_DIR") or os.getenv("RENDER_DISK_PATH") or "").strip()
+    if disk_mount:
+        return Path(disk_mount) / disk_subdir
+    return fallback_dir
+
+
+DATA_DIR = _resolve_persistent_dir("WXS_USERS_DATA_DIR", BASE_DIR / "data", "data")
+AUDIO_DIR = _resolve_persistent_dir("WXS_AUDIO_DIR", BASE_DIR / "audio", "audio")
+
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 USERS_FILE = DATA_DIR / "users.json"
 CONVS_FILE = DATA_DIR / "conversations.json"
 TRACKS_FILE = DATA_DIR / "tracks.json"
 BANS_FILE = DATA_DIR / "bans.json"
 
-# ==================== CẤU HÌNH MODEL & MỨC TĂNG CƯỜNG 2X - 5X ====================
+# ==================== CẤU HÌNH MODEL & MỨC TĂNG CƯỜNG 2X - 10X ====================
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 DEFAULT_MODEL = os.getenv("WXS_DEFAULT_MODEL", "wxs-fast")
 PRO_MODEL = "wormgpt-pro"
@@ -60,13 +72,13 @@ Quy tắc bắt buộc khi trả lời và viết code:
 """
 
 PRO_REASONING_PROMPT = f"""Bạn đang vận hành ở chế độ WXS-PRO (mức tăng cường x{PRO_MULTIPLIER} về chiều sâu tư duy, phân tích và độ dài giải pháp).
-Trước khi xuất câu trả lời cuối cùng, bạn BẮT BUỘC thực hiện chuỗi suy luận tư duy nội bộ ít nhất {PRO_MULTIPLIER} vòng liên tiếp:
-- Vòng 1 (Bóc tách & hiểu sâu yêu cầu): Phân tích toàn bộ ý định người dùng, các yêu cầu trực tiếp và gián tiếp, điều kiện môi trường, định dạng đầu ra mong muốn và các điểm dễ hiểu sai.
-- Vòng 2 (Phản biện & truy tìm lỗ hổng): Tự phản biện phương án đầu tiên — chỗ nào còn thiếu chức năng, chỗ nào dễ phát sinh bug/race condition/lỗi kiểu dữ liệu/lỗ hổng bảo mật, chỗ nào đang viết ngắn hoặc chưa đủ sâu?
-- Vòng 3 (Thiết kế & mở rộng tối ưu): Xây dựng phương án hoàn chỉnh hơn, chặt chẽ hơn, xử lý đầy đủ trường hợp biên, dễ bảo trì và mở rộng.
-- Vòng 4+ (Rà soát toàn diện & nâng cấp độ chi tiết): Đối chiếu lại toàn bộ câu hỏi của người dùng từng dòng một để đảm bảo không sót bất kỳ tính năng nào, code viết trọn vẹn không cắt ngắn, giải thích cặn kẽ và chính xác.
+Trước khi xuất câu trả lời cuối cùng, bạn BẮT BUỘC thực hiện chuỗi suy luận tư duy nội bộ đầy đủ {PRO_MULTIPLIER} vòng liên tiếp (từ Vòng 1 đến Vòng {PRO_MULTIPLIER}):
+- Vòng 1: Bóc tách toàn bộ ý định, yêu cầu trực tiếp/gián tiếp, điều kiện môi trường và định dạng đầu ra mong muốn.
+- Vòng 2: Tự phản biện phương án đầu tiên — tìm lỗ hổng chức năng, bug, race condition, lỗi kiểu dữ liệu hoặc chỗ viết còn sơ sài.
+- Vòng 3: Thiết kế kiến trúc giải pháp hoàn chỉnh, chặt chẽ, xử lý đầy đủ trường hợp biên.
+- Vòng 4 đến Vòng {PRO_MULTIPLIER}: Rà soát từng dòng yêu cầu, mở rộng chi tiết kỹ thuật, kiểm tra bảo mật/hiệu năng, đảm bảo code viết trọn vẹn không rút gọn và đối chiếu lại toàn bộ kết quả cuối cùng.
 
-Sau khi hoàn tất đầy đủ các vòng suy luận trên, hãy xuất câu trả lời cuối cùng thật chi tiết, đầy đủ chức năng, code hoàn chỉnh và mạch lạc.
+Sau khi hoàn tất đủ {PRO_MULTIPLIER} vòng suy luận trên, hãy xuất câu trả lời cuối cùng thật chi tiết, đầy đủ chức năng, code hoàn chỉnh và mạch lạc.
 """
 
 MINECRAFT_FONT_CSS = """
@@ -107,10 +119,6 @@ def _write_json(path: Path, data: Any) -> None:
 
 def _now_utc() -> datetime:
     return datetime.now(timezone.utc)
-
-
-def _now_local() -> datetime:
-    return datetime.now().astimezone()
 
 
 def _now_iso() -> str:
@@ -165,18 +173,13 @@ def _check_active_ban(username: str) -> Optional[Dict[str, Any]]:
 
 
 def _extract_ban_duration_and_reason(tokens: List[str]) -> tuple[Optional[str], str, str, str]:
-    """
-    Trả về: (expires_at_iso, short_duration_label, time_display_full, reason)
-    Thứ tự cột bảng ban: Tên người dùng | Thời gian (ngày/tháng/năm giờ:phút:giây) | Lý do
-    Hỗ trợ: 1 min, 2min, 1 day, 2 day, 1 month, 2 month, perm / vĩnh viễn, hoặc không nhập thời gian.
-    """
     now_dt = _now_utc()
     start_str = _format_dt_vn(now_dt)
 
     if not tokens:
         return None, "vĩnh viễn", f"Vĩnh viễn (từ {start_str})", "Vi phạm quy định hệ thống"
 
-    unit_to_days_or_sec: Dict[str, tuple[str, int]] = {
+    unit_to_delta_spec: Dict[str, tuple[str, int]] = {
         "s": ("seconds", 1), "sec": ("seconds", 1), "secs": ("seconds", 1),
         "second": ("seconds", 1), "seconds": ("seconds", 1), "giay": ("seconds", 1), "giây": ("seconds", 1),
         "m": ("minutes", 1), "min": ("minutes", 1), "mins": ("minutes", 1),
@@ -203,7 +206,7 @@ def _extract_ban_duration_and_reason(tokens: List[str]) -> tuple[Optional[str], 
     if m_joint:
         val = int(m_joint.group(1))
         unit_raw = m_joint.group(2)
-        kind, mult = unit_to_days_or_sec[unit_raw]
+        kind, mult = unit_to_delta_spec[unit_raw]
         delta = timedelta(**{kind: val * mult})
         exp_dt = now_dt + delta
         reason = " ".join(tokens[1:]).strip() or "Vi phạm quy định hệ thống"
@@ -212,9 +215,9 @@ def _extract_ban_duration_and_reason(tokens: List[str]) -> tuple[Optional[str], 
 
     if first.isdigit() and len(tokens) >= 2:
         second = tokens[1].strip().lower()
-        if second in unit_to_days_or_sec:
+        if second in unit_to_delta_spec:
             val = int(first)
-            kind, mult = unit_to_days_or_sec[second]
+            kind, mult = unit_to_delta_spec[second]
             delta = timedelta(**{kind: val * mult})
             exp_dt = now_dt + delta
             reason = " ".join(tokens[2:]).strip() or "Vi phạm quy định hệ thống"
@@ -236,15 +239,19 @@ def _build_ban_board_text(bans: Dict[str, Dict[str, Any]], heading: str = "BẢN
         r_disp = str(active.get("reason") or "Vi phạm quy định hệ thống")
         rows.append((u_disp, t_disp, r_disp))
 
-    if not rows:
-        return f"{heading}\n+----------------+-----------------------------------------------+----------------------------+\n| Tên người dùng | Thời gian (ngày/tháng/năm giờ:phút:giây)    | Lý do                      |\n+----------------+-----------------------------------------------+----------------------------+\n| (Trống)        | -                                             | -                          |\n+----------------+-----------------------------------------------+----------------------------+"
+    col1_title = "Tên người dùng"
+    col2_title = "Thời gian (ngày/tháng/năm giờ:phút:giây)"
+    col3_title = "Lý do"
 
-    c1 = max(len("Tên người dùng"), *(len(r[0]) for r in rows))
-    c2 = max(len("Thời gian (ngày/tháng/năm giờ:phút:giây)"), *(len(r[1]) for r in rows))
-    c3 = max(len("Lý do"), *(len(r[2]) for r in rows))
+    if not rows:
+        rows.append(("(Trống)", "-", "-"))
+
+    c1 = max(len(col1_title), *(len(r[0]) for r in rows))
+    c2 = max(len(col2_title), *(len(r[1]) for r in rows))
+    c3 = max(len(col3_title), *(len(r[2]) for r in rows))
 
     sep = f"+-{'-' * c1}-+-{'-' * c2}-+-{'-' * c3}-+"
-    header = f"| {'Tên người dùng'.ljust(c1)} | {'Thời gian (ngày/tháng/năm giờ:phút:giây)'.ljust(c2)} | {'Lý do'.ljust(c3)} |"
+    header = f"| {col1_title.ljust(c1)} | {col2_title.ljust(c2)} | {col3_title.ljust(c3)} |"
     lines = [heading, sep, header, sep]
     for u_val, t_val, r_val in rows:
         lines.append(f"| {u_val.ljust(c1)} | {t_val.ljust(c2)} | {r_val.ljust(c3)} |")
@@ -751,7 +758,7 @@ async def api_chat(payload: ChatPayload) -> Any:
     if web_ctx:
         formatted_messages.append({"role": "system", "content": web_ctx})
 
-    history_window = payload.messages[-(40 if is_pro else 16):]
+    history_window = payload.messages[-(80 if is_pro else 16):]
     formatted_messages.extend(_sanitize_history_messages(history_window))
 
     mult = PRO_MULTIPLIER if is_pro else 1
@@ -760,7 +767,7 @@ async def api_chat(payload: ChatPayload) -> Any:
         "messages": formatted_messages,
         "stream": True,
         "think": True if is_pro else False,
-        "keep_alive": "60m",
+        "keep_alive": "120m",
         "options": {
             "num_ctx": DEFAULT_NUM_CTX * mult,
             "num_predict": DEFAULT_NUM_PREDICT * mult,
@@ -777,7 +784,7 @@ async def api_chat(payload: ChatPayload) -> Any:
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=180) as resp:
+            with urllib.request.urlopen(req, timeout=360) as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8", errors="ignore").strip()
                     if not line:

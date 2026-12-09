@@ -671,6 +671,12 @@
       border-radius: 4px;
     }
 
+    .wxs-app-badge.banned {
+      background: #7f1d1d;
+      border: 1px solid #f87171;
+      color: #fecaca;
+    }
+
     .wxs-app-main {
       flex: 1;
       display: flex;
@@ -886,7 +892,7 @@
       flex-shrink: 0;
     }
 
-    /* ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ RIÊNG ==================== */
+    /* ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ / BAN ==================== */
     .wxs-app-modal-bg {
       position: fixed;
       inset: 0;
@@ -902,6 +908,11 @@
       display: flex;
     }
 
+    #banModal {
+      z-index: 450;
+      background: rgba(15, 2, 5, 0.94);
+    }
+
     .wxs-app-modal {
       width: 440px;
       max-width: 100%;
@@ -914,6 +925,31 @@
       gap: 12px;
       color: #fdf2f4;
       font-family: var(--wxs-mc-font);
+    }
+
+    .wxs-ban-modal {
+      width: 460px;
+      max-width: 100%;
+      background: #180408;
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.35);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #fff1f2;
+      font-family: var(--wxs-mc-font);
+    }
+
+    .wxs-ban-detail {
+      background: #27070d;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #fecdd3;
     }
 
     .wxs-auth-tabs {
@@ -1037,7 +1073,7 @@
             <div class="wxs-input-mock-bar">
               <div class="wxs-chips">
                 <span class="wxs-chip">🌐 Internet</span>
-                <span class="wxs-chip">✧ Deep Reasoning (4x)</span>
+                <span class="wxs-chip">✧ Deep Reasoning (10x)</span>
               </div>
               <button type="button" class="wxs-send-mock" data-open-chat>↑</button>
             </div>
@@ -1264,6 +1300,22 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL THÔNG BÁO BỊ BAN ==================== -->
+  <div class="wxs-app-modal-bg" id="banModal" role="dialog" aria-modal="true">
+    <div class="wxs-ban-modal" id="banModalBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:15px;font-weight:700;color:#fca5a5;">⛔ TÀI KHOẢN ĐÃ BỊ BAN</div>
+        <span class="wxs-app-badge banned">BANNED</span>
+      </div>
+      <div class="wxs-ban-detail" id="banModalDetails">
+        Tài khoản của bạn hiện đang bị hạn chế truy cập hệ thống.
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" class="wxs-app-btn primary" id="banSwitchAccBtn">Đăng xuất / Đổi tài khoản</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     function wxsToggleFaq(btn) {
       const item = btn.closest(".wxs-faq-item");
@@ -1287,6 +1339,7 @@
         convId: "conv-" + Date.now(),
         messages: [],
         busy: false,
+        banned: false,
         modalOpenedAt: 0,
       };
 
@@ -1313,6 +1366,11 @@
       const authModalBox = document.getElementById("authModalBox");
       const authModalTitle = document.getElementById("authModalTitle");
       const authError = document.getElementById("authError");
+
+      const banModal = document.getElementById("banModal");
+      const banModalBox = document.getElementById("banModalBox");
+      const banModalDetails = document.getElementById("banModalDetails");
+      const banSwitchAccBtn = document.getElementById("banSwitchAccBtn");
 
       const tabLoginBtn = document.getElementById("tabLoginBtn");
       const tabRegisterBtn = document.getElementById("tabRegisterBtn");
@@ -1346,6 +1404,34 @@
       const scanBtn = document.getElementById("wxsScanBtn");
       const deleteTrackBtn = document.getElementById("wxsDeleteBtn");
       const musicStatus = document.getElementById("musicStatus");
+
+      function showBanNotice(banInfo, fallbackMsg = "") {
+        state.banned = true;
+        const uname = banInfo?.username || state.user?.username || "Tài khoản";
+        const dur = banInfo?.duration_label || "vĩnh viễn";
+        const reason = banInfo?.reason || fallbackMsg || "Vi phạm quy định hệ thống";
+        const by = banInfo?.banned_by ? `Bởi: @${banInfo.banned_by}\n` : "";
+        banModalDetails.textContent =
+          `Tài khoản: @${uname}\n` +
+          `Thời hạn: ${dur}\n` +
+          by +
+          `Lý do: ${reason}`;
+        banModal.classList.add("open");
+        roleBadge.textContent = "BANNED";
+        roleBadge.classList.add("banned");
+      }
+
+      function hideBanNotice() {
+        state.banned = false;
+        banModal.classList.remove("open");
+        roleBadge.classList.remove("banned");
+      }
+
+      banModalBox.addEventListener("click", (e) => e.stopPropagation());
+      banSwitchAccBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        performLogout(true);
+      });
 
       function setAuthError(msg) {
         if (!msg) {
@@ -1494,15 +1580,21 @@
         if (!state.user || !state.user.username) {
           userLabel.textContent = "chưa đăng nhập";
           roleBadge.textContent = "GUEST";
+          roleBadge.classList.remove("banned");
           creditsValue.textContent = "0";
           return;
         }
         userLabel.textContent = state.user.username;
-        roleBadge.textContent = String(state.user.role || "user").toUpperCase();
+        roleBadge.textContent = state.banned ? "BANNED" : String(state.user.role || "user").toUpperCase();
+        roleBadge.classList.toggle("banned", Boolean(state.banned));
         creditsValue.textContent = state.user.credits ?? 0;
       }
 
       function ensureLoggedIn() {
+        if (state.banned) {
+          banModal.classList.add("open");
+          return false;
+        }
         if (!state.user || !state.user.username) {
           openAuthModal("login");
           return false;
@@ -1540,7 +1632,7 @@
       }
 
       async function fetchHistory() {
-        if (!state.user || !state.user.username) {
+        if (!state.user || !state.user.username || state.banned) {
           historyList.innerHTML = "";
           return;
         }
@@ -1580,7 +1672,7 @@
       }
 
       async function saveCurrentConversation() {
-        if (!state.messages.length || !state.user || !state.user.username) return;
+        if (!state.messages.length || !state.user || !state.user.username || state.banned) return;
         const firstUser = state.messages.find((m) => m.role === "user")?.content || "Cuộc trò chuyện mới";
         try {
           await fetch("/api/conversations", {
@@ -1601,7 +1693,14 @@
         if (!state.user || !state.user.username) return;
         try {
           const res = await fetch(`/api/user/${encodeURIComponent(state.user.username)}`);
+          if (res.status === 403) {
+            const errData = await res.json().catch(() => ({}));
+            const det = errData.detail || {};
+            showBanNotice(det.ban || { username: state.user.username }, det.message || "");
+            return;
+          }
           if (res.ok) {
+            hideBanNotice();
             state.user = await res.json();
             persistUserSession(state.user);
             renderUser();
@@ -1626,7 +1725,7 @@
           for (const m of merged) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 4x)" : m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 10x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
@@ -1642,7 +1741,7 @@
           for (const m of fallbackList) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 4x)" : m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 10x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
@@ -1695,6 +1794,12 @@
           const ct = res.headers.get("content-type") || "";
           if (ct.includes("application/json")) {
             const data = await res.json();
+            if (res.status === 403) {
+              const det = data.detail || {};
+              showBanNotice(det.ban || { username: state.user.username }, det.message || "");
+              botBubble.textContent = det.message || "Tài khoản đã bị ban.";
+              return;
+            }
             const reply = data.reply || (typeof data.detail === "string" ? data.detail : data.detail?.message) || "Không có phản hồi.";
             botBubble.textContent = reply;
             if (typeof data.credits === "number") {
@@ -1736,8 +1841,8 @@
         }
       });
 
-      logoutBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
+      function performLogout(openLoginAfter = true) {
+        hideBanNotice();
         state.user = { username: "", role: "guest", credits: 0 };
         state.convId = "conv-" + Date.now();
         state.messages = [];
@@ -1751,7 +1856,12 @@
         regUsername.value = "";
         regPassword.value = "";
         regSecret.value = "";
-        openAuthModal("login");
+        if (openLoginAfter) openAuthModal("login");
+      }
+
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        performLogout(true);
       });
 
       async function sendAuthRequest(endpoint, uname, pw, secret) {
@@ -1771,14 +1881,21 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          const errMsg = typeof data.detail === "string"
-            ? data.detail
-            : (data.detail?.message || "Thao tác không thành công!");
+          const det = data.detail;
+          if (res.status === 403 && det && typeof det === "object") {
+            authModal.classList.remove("open");
+            showBanNotice(det.ban || { username: uname }, det.message || "");
+            return;
+          }
+          const errMsg = typeof det === "string"
+            ? det
+            : (det?.message || "Thao tác không thành công!");
           setAuthError(errMsg);
           return;
         }
 
         setAuthError("");
+        hideBanNotice();
         state.user = data.user;
         persistUserSession(state.user);
         state.convId = "conv-" + Date.now();
