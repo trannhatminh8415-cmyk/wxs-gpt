@@ -1,7 +1,6 @@
 import os
 import re
 import json
-import time
 import asyncio
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request, UploadFile, File
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -25,7 +24,6 @@ TRACKS_DIR.mkdir(parents=True, exist_ok=True)
 
 USERS_FILE = DATA_DIR / "users.json"
 BANS_FILE = DATA_DIR / "bans.json"
-CHATS_FILE = DATA_DIR / "chats.json"
 
 ADMIN_SECRET_CODE = os.getenv("WXS_ADMIN_CODE", "1211842015")
 PRO_MULTIPLIER = 10
@@ -49,7 +47,7 @@ for folder_name, mount_path in [
 
 
 # =====================================================================
-# TIỆN ÍCH ĐỌC / GHI DỮ LIỆU JSON AN TOÀN
+# TIỆN ÍCH THỜI GIAN & JSON AN TOÀN
 # =====================================================================
 def _now_dt() -> datetime:
     return datetime.now(VN_TZ)
@@ -68,9 +66,7 @@ def _load_json(path: Path, default: Any) -> Any:
         return default
     try:
         raw = path.read_text(encoding="utf-8").strip()
-        if not raw:
-            return default
-        return json.loads(raw)
+        return json.loads(raw) if raw else default
     except Exception:
         return default
 
@@ -99,18 +95,25 @@ def _save_bans(bans: Dict[str, Dict[str, Any]]) -> None:
     _save_json(BANS_FILE, bans)
 
 
-def _load_chats() -> Dict[str, Any]:
-    data = _load_json(CHATS_FILE, {})
-    return data if isinstance(data, dict) else {}
-
-
-def _save_chats(chats: Dict[str, Any]) -> None:
-    _save_json(CHATS_FILE, chats)
-
-
 def _normalize_username(username: str) -> str:
     cleaned = (username or "").strip().lstrip("@").lower()
     return re.sub(r"[^a-z0-9_.-]", "", cleaned)
+
+
+def _find_icon_file() -> Optional[Path]:
+    for rel in [
+        "avatar.jpeg",
+        "avatar.jpg",
+        "avatar.png",
+        "favicon.ico",
+        "frontend/avatar.jpeg",
+        "static/avatar.jpeg",
+        "static/favicon.ico",
+    ]:
+        p = BASE_DIR / rel
+        if p.exists():
+            return p
+    return None
 
 
 # =====================================================================
@@ -131,7 +134,12 @@ def _get_or_create_user(
     existing = users.get(clean)
 
     if existing is not None:
-        if existing.get("password") and password and existing.get("password") != password and not is_admin_secret:
+        if (
+            existing.get("password")
+            and password
+            and existing.get("password") != password
+            and not is_admin_secret
+        ):
             raise HTTPException(status_code=401, detail="Mật khẩu không chính xác.")
         if password:
             existing["password"] = password
@@ -143,11 +151,10 @@ def _get_or_create_user(
         _save_users(users)
         return existing
 
-    # Nếu chưa tồn tại trên server:
-    # - Cho phép tạo mới nếu bấm Đăng kí (create_if_missing=True)
-    # - Hoặc tự khôi phục nếu đăng nhập bằng đúng ADMIN_SECRET_CODE (sau khi Render reset ổ đĩa)
     if not create_if_missing and not is_admin_secret:
-        raise HTTPException(status_code=404, detail="Tài khoản chưa tồn tại. Vui lòng bấm Đăng kí.")
+        raise HTTPException(
+            status_code=404, detail="Tài khoản chưa tồn tại. Vui lòng bấm Đăng kí."
+        )
 
     role = "admin" if is_admin_secret else "user"
     user = {
@@ -163,7 +170,7 @@ def _get_or_create_user(
 
 
 # =====================================================================
-# HỆ THỐNG BAN / UNBAN / BANLIST & BẢNG BAN CHUẨN
+# HỆ THỐNG BAN / UNBAN / BANLIST / OGIVE
 # =====================================================================
 DURATION_PATTERN = re.compile(
     r"^(\d+)\s*(s|sec|secs|second|seconds|giay|giây|"
@@ -227,10 +234,10 @@ def _get_active_ban(username: str) -> Optional[Dict[str, Any]]:
     if not clean:
         return None
     bans = _load_bans()
-    cleaned_bans = _cleanup_expired_bans(bans)
-    if len(cleaned_bans) != len(bans):
-        _save_bans(cleaned_bans)
-    return cleaned_bans.get(clean)
+    cleaned = _cleanup_expired_bans(bans)
+    if len(cleaned) != len(bans):
+        _save_bans(cleaned)
+    return cleaned.get(clean)
 
 
 def _format_ban_table(bans: Dict[str, Dict[str, Any]]) -> str:
@@ -248,7 +255,11 @@ def _format_ban_table(bans: Dict[str, Dict[str, Any]]) -> str:
         duration_label = entry.get("duration_label", "Vĩnh viễn")
         until_str = entry.get("until_display", "Không giới hạn")
         reason = (entry.get("reason") or "Vi phạm quy định").replace("|", "/")
-        time_cell = f"{duration_label} (đến {until_str})" if until_str != "Không giới hạn" else duration_label
+        time_cell = (
+            f"{duration_label} (đến {until_str})"
+            if until_str != "Không giới hạn"
+            else duration_label
+        )
         lines.append(f"| {uname} | {time_cell} | {reason} |")
 
     return "\n".join(lines)
@@ -267,13 +278,17 @@ def _handle_admin_command(message: str, actor_username: str) -> Optional[str]:
         _save_bans(bans)
         return _format_ban_table(bans)
 
-    actor = _get_or_create_user(actor_username, create_if_missing=False) if actor_username else None
+    actor = (
+        _get_or_create_user(actor_username, create_if_missing=False)
+        if actor_username
+        else None
+    )
     if not actor or actor.get("role") != "admin":
         return "⛔ Chỉ tài khoản **ADMIN** mới có quyền sử dụng lệnh quản trị này."
 
     if cmd == "/banned":
         if len(parts) < 2:
-            return "⚠️ Cú pháp: `/banned @username [thời_lượng] [lý_do]` (VD: `/banned @spammer 7d Gửi link rác`)."
+            return "⚠️ Cú pháp: `/banned @username [thời_lượng] [lý_do]` (VD: `/banned @user 7d Lý do`)."
 
         target = _normalize_username(parts[1])
         if not target:
@@ -325,7 +340,11 @@ def _handle_admin_command(message: str, actor_username: str) -> Optional[str]:
         if len(parts) < 3:
             return "⚠️ Cú pháp: `/ogive @username <số_credits>` (hoặc `/ogive @me <số_credits>`)."
         raw_target = parts[1].strip()
-        target = actor.get("username", "") if raw_target.lower() == "@me" else _normalize_username(raw_target)
+        target = (
+            actor.get("username", "")
+            if raw_target.lower() == "@me"
+            else _normalize_username(raw_target)
+        )
         try:
             amount = int(parts[2])
         except ValueError:
@@ -342,7 +361,7 @@ def _handle_admin_command(message: str, actor_username: str) -> Optional[str]:
 
 
 # =====================================================================
-# SCHEMA REQUEST CHO API
+# SCHEMA REQUEST
 # =====================================================================
 class AuthRequest(BaseModel):
     username: str
@@ -359,15 +378,14 @@ class ChatRequest(BaseModel):
 
 
 # =====================================================================
-# CÁC ROUTE GIAO DIỆN & TÀI KHOẢN
+# ROUTES GIAO DIỆN, PWA & ASSETS
 # =====================================================================
 def _resolve_html_template() -> Optional[Path]:
-    candidates = [
+    for path in [
         BASE_DIR / "templates" / "index.html",
         BASE_DIR / "frontend" / "index.html",
         BASE_DIR / "index.html",
-    ]
-    for path in candidates:
+    ]:
         if path.exists():
             return path
     return None
@@ -382,16 +400,92 @@ async def serve_app() -> HTMLResponse:
     return HTMLResponse(html_path.read_text(encoding="utf-8"), status_code=200)
 
 
+@app.get("/favicon.ico")
+@app.get("/avatar.jpeg")
+async def serve_icon():
+    icon = _find_icon_file()
+    if icon:
+        media = (
+            "image/jpeg"
+            if icon.suffix.lower() in {".jpg", ".jpeg"}
+            else ("image/png" if icon.suffix.lower() == ".png" else "image/x-icon")
+        )
+        return Response(content=icon.read_bytes(), media_type=media)
+    return Response(status_code=204)
+
+
+@app.get("/manifest.webmanifest")
+async def serve_manifest() -> JSONResponse:
+    return JSONResponse(
+        content={
+            "name": "WXS-GPT // Cybersecurity AI Workstation",
+            "short_name": "WXS-GPT",
+            "start_url": "/app",
+            "display": "standalone",
+            "background_color": "#07070c",
+            "theme_color": "#ff1e56",
+            "icons": [
+                {
+                    "src": "/avatar.jpeg",
+                    "sizes": "512x512",
+                    "type": "image/jpeg",
+                    "purpose": "any maskable",
+                }
+            ],
+        },
+        media_type="application/manifest+json",
+    )
+
+
+@app.get("/sw.js")
+async def serve_sw() -> Response:
+    sw_code = """
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', (event) => {
+  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+});
+"""
+    return Response(content=sw_code.strip(), media_type="application/javascript")
+
+
 @app.get("/health")
 async def health_check() -> Dict[str, Any]:
     return {
         "status": "ok",
         "pro_multiplier": PRO_MULTIPLIER,
-        "data_dir": str(DATA_DIR),
         "timestamp": _now_iso(),
     }
 
 
+@app.get("/api/models")
+async def api_models() -> Dict[str, Any]:
+    return {
+        "ok": True,
+        "default": DEFAULT_MODEL,
+        "pro_multiplier": PRO_MULTIPLIER,
+        "models": [
+            {
+                "id": "wormgpt-pro",
+                "name": "WORMGPT-PRO (DEEP 10X)",
+                "multiplier": PRO_MULTIPLIER,
+            },
+            {
+                "id": "wxs-fast",
+                "name": "WXS-FAST",
+                "multiplier": 1,
+            },
+        ],
+    }
+
+
+# =====================================================================
+# ROUTES TÀI KHOẢN, BAN & NHẠC
+# =====================================================================
 @app.post("/api/auth/register")
 async def api_register(payload: AuthRequest) -> Dict[str, Any]:
     user = _get_or_create_user(
@@ -442,18 +536,20 @@ async def api_tracks() -> Dict[str, Any]:
 async def api_upload_track(file: UploadFile = File(...)) -> Dict[str, Any]:
     safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", file.filename or "track.mp3")
     dest = TRACKS_DIR / safe_name
-    content = await file.read()
-    dest.write_bytes(content)
+    dest.write_bytes(await file.read())
     return {"ok": True, "name": safe_name, "url": f"/tracks/{safe_name}"}
 
 
 # =====================================================================
-# XỬ LÝ CHAT & STREAMING (HỖ TRỢ WORMGPT-PRO DEEP 10X)
+# XỬ LÝ CHAT & STREAMING
 # =====================================================================
 async def _generate_llm_reply(prompt: str, model_name: str, rounds: int) -> str:
     system_prompt = (
-        f"Bạn là WXS-GPT chạy chế độ {model_name} với cấu hình tăng cường {rounds}x. "
-        "Hãy phân tích kỹ, trả lời rõ ràng, chính xác và có cấu trúc."
+        "WormGPT is a hosted AI assistant tuned for security professionals. "
+        "It engages with red and blue team work, vulnerability research, exploit theory, "
+        "secure code review, and CTFs at the technical depth professionals need — "
+        "while refusing requests that target real systems the user does not own or have authorization to test. "
+        f"Bạn đang chạy cấu hình {model_name} ({rounds}x). Trả lời rõ ràng, chính xác bằng tiếng Việt (hoặc ngôn ngữ người dùng yêu cầu)."
     )
     payload = {
         "model": OLLAMA_MODEL,
@@ -464,8 +560,7 @@ async def _generate_llm_reply(prompt: str, model_name: str, rounds: int) -> str:
         async with httpx.AsyncClient(timeout=60.0) as client:
             resp = await client.post(f"{OLLAMA_URL}/api/generate", json=payload)
             if resp.status_code == 200:
-                data = resp.json()
-                reply_text = (data.get("response") or "").strip()
+                reply_text = (resp.json().get("response") or "").strip()
                 if reply_text:
                     return reply_text
     except Exception:
@@ -475,7 +570,7 @@ async def _generate_llm_reply(prompt: str, model_name: str, rounds: int) -> str:
         f"**[WXS-GPT · {model_name} · Deep {rounds}x]**\n\n"
         f"Đã tiếp nhận yêu cầu: `{prompt}`.\n"
         "Hiện chưa kết nối được tới máy chủ LLM nền (`OLLAMA_URL`), "
-        "nhưng hệ thống backend, tài khoản và các lệnh quản trị đang hoạt động bình thường."
+        "nhưng backend, tài khoản và các lệnh quản trị đang hoạt động bình thường."
     )
 
 
@@ -511,7 +606,10 @@ async def api_chat_stream(req: ChatRequest, request: Request) -> StreamingRespon
         if clean_user:
             ban_info = _get_active_ban(clean_user)
             if ban_info:
-                msg = f"⛔ Tài khoản **@{clean_user}** đang bị ban đến **{ban_info.get('until_display')}**.\n- **Lý do:** {ban_info.get('reason')}"
+                msg = (
+                    f"⛔ Tài khoản **@{clean_user}** đang bị ban đến **{ban_info.get('until_display')}**.\n"
+                    f"- **Lý do:** {ban_info.get('reason')}"
+                )
                 yield f"data: {json.dumps({'token': msg, 'done': True}, ensure_ascii=False)}\n\n"
                 return
 
