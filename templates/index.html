@@ -60,7 +60,7 @@
     .wxs-nav-right {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
@@ -152,7 +152,6 @@
       border-color: rgba(248, 113, 113, 0.55);
     }
 
-    /* Hero 2 cột */
     .wxs-hero {
       max-width: 1180px;
       margin: 0 auto 76px;
@@ -217,7 +216,6 @@
       color: #a1a1aa;
     }
 
-    /* Khung chat preview nghiêng nhẹ bên phải */
     .wxs-preview-card {
       border-radius: 18px;
       background: linear-gradient(170deg, rgba(27, 9, 13, 0.96), rgba(11, 4, 6, 0.98));
@@ -330,7 +328,6 @@
       cursor: pointer;
     }
 
-    /* Section & 7 thẻ tính năng (4 trên / 3 dưới) */
     .wxs-section {
       max-width: 1180px;
       margin: 0 auto 72px;
@@ -408,7 +405,6 @@
       color: #a1a1aa;
     }
 
-    /* FAQ */
     .wxs-faq-list {
       max-width: 860px;
       margin: 0 auto;
@@ -647,6 +643,17 @@
       gap: 8px;
     }
 
+    .wxs-app-user-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wxs-app-user-actions-row {
+      display: flex;
+      gap: 6px;
+    }
+
     .wxs-app-badge {
       background: #e11d48;
       color: #fff;
@@ -871,6 +878,7 @@
       flex-shrink: 0;
     }
 
+    /* ==================== MODAL ĐĂNG NHẬP / ĐĂNG KÝ RIÊNG ==================== */
     .wxs-app-modal-bg {
       position: fixed;
       inset: 0;
@@ -887,7 +895,7 @@
     }
 
     .wxs-app-modal {
-      width: 430px;
+      width: 440px;
       max-width: 100%;
       background: #120508;
       border: 1px solid #e11d48;
@@ -898,6 +906,42 @@
       gap: 12px;
       color: #fdf2f4;
       font-family: "Courier New", Consolas, monospace;
+    }
+
+    .wxs-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #1a070b;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #490e19;
+    }
+
+    .wxs-auth-tab {
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #c2959e;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wxs-auth-tab.active {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .wxs-auth-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wxs-auth-panel.active {
+      display: flex;
     }
 
     .wxs-app-modal-err {
@@ -933,6 +977,8 @@
       </a>
 
       <div class="wxs-nav-right">
+        <button type="button" class="wxs-btn-dark" style="padding:7px 13px;font-size:12.5px;" data-open-auth="login">Đăng nhập</button>
+        <button type="button" class="wxs-btn-dark" style="padding:7px 13px;font-size:12.5px;" data-open-auth="register">Đăng kí</button>
         <a href="/app" class="wxs-btn-red" data-open-chat>Open App</a>
       </div>
     </header>
@@ -962,7 +1008,7 @@
       <div class="wxs-preview-card">
         <div class="wxs-preview-top">
           <span>WXS-GPT</span>
-          <span style="color:#a1a1aa;font-size:12px;">v6</span>
+          <span style="color:#a1a1aa;font-size:12px;">pro + fast</span>
         </div>
         <div class="wxs-preview-body">
           <div class="wxs-msg-user-demo">
@@ -983,7 +1029,7 @@
             <div class="wxs-input-mock-bar">
               <div class="wxs-chips">
                 <span class="wxs-chip">🌐 Internet</span>
-                <span class="wxs-chip">✧ Reasoning</span>
+                <span class="wxs-chip">✧ Deep Reasoning (2-3x)</span>
               </div>
               <button type="button" class="wxs-send-mock" data-open-chat>↑</button>
             </div>
@@ -1052,21 +1098,21 @@
       <div class="wxs-faq-list">
         <div class="wxs-faq-item open">
           <button type="button" class="wxs-faq-btn" onclick="wxsToggleFaq(this)">
-            <span>Làm sao để mở khung chat chính?</span>
+            <span>Khác biệt giữa wxs-fast và wormgpt-pro là gì?</span>
             <span style="color:#f87171;font-size:18px;">−</span>
           </button>
           <div class="wxs-faq-body">
-            Bấm <strong>Open App</strong> trên thanh điều hướng hoặc <strong>Vào khung chat (/app)</strong> để mở khung chat ngay lập tức.
+            <strong>wxs-fast</strong> tối ưu tốc độ phản hồi nhanh; <strong>wormgpt-pro</strong> tăng ngữ cảnh, mở rộng độ dài trả lời và suy luận/kiểm tra chéo 2–3 bước trước khi xuất đáp án.
           </div>
         </div>
 
         <div class="wxs-faq-item">
           <button type="button" class="wxs-faq-btn" onclick="wxsToggleFaq(this)">
-            <span>Có hỗ trợ phát nhạc local và tra cứu web/YouTube không?</span>
+            <span>Đăng nhập, Đăng kí và Đăng xuất hoạt động ra sao?</span>
             <span style="color:#f87171;font-size:18px;">+</span>
           </button>
           <div class="wxs-faq-body">
-            Có. Bạn có thể chọn file nhạc trực tiếp trên máy trong khung chat và dùng các câu hỏi tra cứu web/YouTube.
+            Có form riêng cho <strong>Đăng nhập</strong> và <strong>Đăng kí</strong>, cùng nút <strong>Đăng xuất</strong> ngay trên thẻ tài khoản trong khung chat.
           </div>
         </div>
       </div>
@@ -1108,7 +1154,13 @@
         <div style="font-size:12px;color:#c2959e;">
           Credits: <strong id="creditsValue" style="color:#fdf2f4">0</strong>
         </div>
-        <button type="button" class="wxs-app-btn" id="openLoginBtn">Đổi tài khoản</button>
+        <div class="wxs-app-user-actions">
+          <div class="wxs-app-user-actions-row">
+            <button type="button" class="wxs-app-btn" id="openLoginTabBtn" style="flex:1;">Đăng nhập</button>
+            <button type="button" class="wxs-app-btn" id="openRegisterTabBtn" style="flex:1;">Đăng kí</button>
+          </div>
+          <button type="button" class="wxs-app-btn" id="logoutBtn">Đăng xuất</button>
+        </div>
       </div>
     </aside>
 
@@ -1159,22 +1211,46 @@
     </main>
   </div>
 
-  <!-- LOGIN / REGISTER MODAL -->
-  <div class="wxs-app-modal-bg" id="loginModal">
-    <div class="wxs-app-modal">
-      <div style="font-size:15px;font-weight:700;">Tài khoản WXS-GPT</div>
-      <div style="font-size:11px;color:#c2959e;">
-        Chưa có tài khoản bấm <strong>Đăng kí</strong> (nhận 500 credits). Đã có bấm <strong>Đăng nhập</strong>.
+  <!-- ==================== MODAL ĐĂNG NHẬP & ĐĂNG KÝ RIÊNG ==================== -->
+  <div class="wxs-app-modal-bg" id="authModal" role="dialog" aria-modal="true">
+    <div class="wxs-app-modal" id="authModalBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15px;font-weight:700;" id="authModalTitle">Đăng nhập tài khoản</div>
+        <button type="button" class="wxs-app-btn" id="closeAuthBtn">×</button>
       </div>
-      <div class="wxs-app-modal-err" id="loginError"></div>
-      <input type="text" id="loginUsername" placeholder="Tên người dùng..." autocomplete="off" />
-      <input type="password" id="loginPassword" placeholder="Mật khẩu tài khoản..." autocomplete="new-password" />
-      <input type="password" id="loginSecret" placeholder="CODE SECRET (chỉ dùng cho ADMIN)..." autocomplete="new-password" />
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;">
-        <button type="button" class="wxs-app-btn" id="closeLoginBtn">Hủy</button>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="wxs-app-btn" id="registerBtn">Đăng kí</button>
-          <button type="button" class="wxs-app-btn primary" id="submitLoginBtn">Đăng nhập</button>
+
+      <div class="wxs-auth-tabs">
+        <button type="button" class="wxs-auth-tab active" id="tabLoginBtn">Đăng nhập</button>
+        <button type="button" class="wxs-auth-tab" id="tabRegisterBtn">Đăng kí</button>
+      </div>
+
+      <div class="wxs-app-modal-err" id="authError"></div>
+
+      <!-- Form Đăng nhập riêng -->
+      <div class="wxs-auth-panel active" id="loginPanel">
+        <div style="font-size:11px;color:#c2959e;">
+          Đăng nhập tài khoản đã có. Tài khoản ADMIN có thể nhập CODE SECRET.
+        </div>
+        <input type="text" id="loginUsername" placeholder="Tên người dùng..." autocomplete="off" />
+        <input type="password" id="loginPassword" placeholder="Mật khẩu tài khoản..." autocomplete="current-password" />
+        <input type="password" id="loginSecret" placeholder="CODE SECRET (tùy chọn cho ADMIN)..." autocomplete="off" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="wxs-app-btn" id="cancelLoginBtn">Đóng</button>
+          <button type="button" class="wxs-app-btn primary" id="doLoginBtn">Đăng nhập</button>
+        </div>
+      </div>
+
+      <!-- Form Đăng kí riêng -->
+      <div class="wxs-auth-panel" id="registerPanel">
+        <div style="font-size:11px;color:#c2959e;">
+          Tạo tài khoản mới và nhận ngay <strong>500 credits</strong>.
+        </div>
+        <input type="text" id="regUsername" placeholder="Tên người dùng mới..." autocomplete="off" />
+        <input type="password" id="regPassword" placeholder="Mật khẩu mới..." autocomplete="new-password" />
+        <input type="password" id="regSecret" placeholder="CODE SECRET (chỉ dùng nếu tạo ADMIN)..." autocomplete="new-password" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="wxs-app-btn" id="cancelRegisterBtn">Đóng</button>
+          <button type="button" class="wxs-app-btn primary" id="doRegisterBtn">Tạo tài khoản</button>
         </div>
       </div>
     </div>
@@ -1203,6 +1279,7 @@
         convId: "conv-" + Date.now(),
         messages: [],
         busy: false,
+        modalOpenedAt: 0,
       };
 
       const landingEl = document.getElementById("wxs-landing");
@@ -1224,15 +1301,32 @@
       const roleBadge = document.getElementById("roleBadge");
       const creditsValue = document.getElementById("creditsValue");
 
-      const loginModal = document.getElementById("loginModal");
-      const loginError = document.getElementById("loginError");
-      const openLoginBtn = document.getElementById("openLoginBtn");
-      const closeLoginBtn = document.getElementById("closeLoginBtn");
-      const registerBtn = document.getElementById("registerBtn");
-      const submitLoginBtn = document.getElementById("submitLoginBtn");
+      const authModal = document.getElementById("authModal");
+      const authModalBox = document.getElementById("authModalBox");
+      const authModalTitle = document.getElementById("authModalTitle");
+      const authError = document.getElementById("authError");
+
+      const tabLoginBtn = document.getElementById("tabLoginBtn");
+      const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+      const loginPanel = document.getElementById("loginPanel");
+      const registerPanel = document.getElementById("registerPanel");
+
+      const openLoginTabBtn = document.getElementById("openLoginTabBtn");
+      const openRegisterTabBtn = document.getElementById("openRegisterTabBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const closeAuthBtn = document.getElementById("closeAuthBtn");
+      const cancelLoginBtn = document.getElementById("cancelLoginBtn");
+      const cancelRegisterBtn = document.getElementById("cancelRegisterBtn");
+
       const loginUsername = document.getElementById("loginUsername");
       const loginPassword = document.getElementById("loginPassword");
       const loginSecret = document.getElementById("loginSecret");
+      const doLoginBtn = document.getElementById("doLoginBtn");
+
+      const regUsername = document.getElementById("regUsername");
+      const regPassword = document.getElementById("regPassword");
+      const regSecret = document.getElementById("regSecret");
+      const doRegisterBtn = document.getElementById("doRegisterBtn");
 
       const audio = document.getElementById("wxsAudio");
       const filePicker = document.getElementById("wxsFilePicker");
@@ -1245,15 +1339,106 @@
       const deleteTrackBtn = document.getElementById("wxsDeleteBtn");
       const musicStatus = document.getElementById("musicStatus");
 
-      function openChatView(pushUrl = true) {
+      function setAuthError(msg) {
+        if (!msg) {
+          authError.textContent = "";
+          authError.classList.remove("visible");
+          return;
+        }
+        authError.textContent = msg;
+        authError.classList.add("visible");
+      }
+
+      function switchAuthMode(mode) {
+        const isRegister = mode === "register";
+        tabLoginBtn.classList.toggle("active", !isRegister);
+        tabRegisterBtn.classList.toggle("active", isRegister);
+        loginPanel.classList.toggle("active", !isRegister);
+        registerPanel.classList.toggle("active", isRegister);
+        authModalTitle.textContent = isRegister ? "Đăng kí tài khoản mới" : "Đăng nhập tài khoản";
+        setAuthError("");
+      }
+
+      function openAuthModal(mode = "login") {
+        switchAuthMode(mode);
+        state.modalOpenedAt = Date.now();
+        authModal.classList.add("open");
+        setTimeout(() => {
+          if (mode === "register") regUsername.focus();
+          else loginUsername.focus();
+        }, 30);
+      }
+
+      function closeAuthModal() {
+        // Chống đóng nhầm ngay dưới 600ms sau khi mở
+        if (Date.now() - state.modalOpenedAt < 600) return;
+        authModal.classList.remove("open");
+      }
+
+      // Chặn sự kiện click bên trong hộp modal lan ra backdrop
+      authModalBox.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+
+      authModal.addEventListener("click", () => {
+        closeAuthModal();
+      });
+
+      closeAuthBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        authModal.classList.remove("open");
+      });
+
+      cancelLoginBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        authModal.classList.remove("open");
+      });
+
+      cancelRegisterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        authModal.classList.remove("open");
+      });
+
+      tabLoginBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        switchAuthMode("login");
+        loginUsername.focus();
+      });
+
+      tabRegisterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        switchAuthMode("register");
+        regUsername.focus();
+      });
+
+      openLoginTabBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openAuthModal("login");
+      });
+
+      openRegisterTabBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openAuthModal("register");
+      });
+
+      document.querySelectorAll("[data-open-auth]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const mode = el.getAttribute("data-open-auth") || "login";
+          openChatView(true, false);
+          openAuthModal(mode);
+        });
+      });
+
+      function openChatView(pushUrl = true, autoOpenAuth = true) {
         landingEl.classList.add("hidden");
         chatRoot.classList.add("active");
         if (pushUrl && window.location.pathname !== "/app") {
           try { window.history.pushState({}, "", "/app"); } catch (_) {}
         }
-        if (!state.user || !state.user.username) {
-          loginModal.classList.add("open");
-          loginUsername.focus();
+        if (autoOpenAuth && (!state.user || !state.user.username)) {
+          openAuthModal("login");
         } else {
           promptInput.focus();
         }
@@ -1262,7 +1447,7 @@
       function openLandingView(pushUrl = true) {
         chatRoot.classList.remove("active");
         landingEl.classList.remove("hidden");
-        loginModal.classList.remove("open");
+        authModal.classList.remove("open");
         if (pushUrl && window.location.pathname !== "/") {
           try { window.history.pushState({}, "", "/"); } catch (_) {}
         }
@@ -1271,7 +1456,7 @@
       document.querySelectorAll("[data-open-chat]").forEach((el) => {
         el.addEventListener("click", (e) => {
           e.preventDefault();
-          openChatView(true);
+          openChatView(true, true);
         });
       });
 
@@ -1285,7 +1470,7 @@
       backLandingBtn.addEventListener("click", () => openLandingView(true));
 
       window.addEventListener("popstate", () => {
-        if (window.location.pathname === "/app") openChatView(false);
+        if (window.location.pathname === "/app") openChatView(false, true);
         else openLandingView(false);
       });
 
@@ -1311,21 +1496,9 @@
         creditsValue.textContent = state.user.credits ?? 0;
       }
 
-      function setLoginError(msg) {
-        if (!msg) {
-          loginError.textContent = "";
-          loginError.classList.remove("visible");
-          return;
-        }
-        loginError.textContent = msg;
-        loginError.classList.add("visible");
-      }
-
       function ensureLoggedIn() {
         if (!state.user || !state.user.username) {
-          setLoginError("");
-          loginModal.classList.add("open");
-          loginUsername.focus();
+          openAuthModal("login");
           return false;
         }
         return true;
@@ -1431,6 +1604,7 @@
       }
 
       async function syncModels() {
+        const fallbackList = ["wxs-fast", "wormgpt-pro", "huihui_ai/qwen3-abliterated:8b"];
         try {
           const res = await fetch("/api/models");
           const data = await res.json();
@@ -1439,21 +1613,35 @@
           statusPill.classList.toggle("offline", !online);
 
           const prev = modelSelect.value;
+          const rawModels = Array.isArray(data.models) && data.models.length ? data.models : fallbackList;
+          const merged = [...new Set([...rawModels, ...fallbackList])];
+
           modelSelect.innerHTML = "";
-          for (const m of data.models || []) {
+          for (const m of merged) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 2-3x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
             modelSelect.value = prev;
-          } else if (data.default) {
+          } else if (data.default && [...modelSelect.options].some((o) => o.value === data.default)) {
             modelSelect.value = data.default;
           }
         } catch (_) {
           statusPill.textContent = "● OFFLINE";
           statusPill.classList.add("offline");
+          const prev = modelSelect.value;
+          modelSelect.innerHTML = "";
+          for (const m of fallbackList) {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 2-3x)" : m;
+            modelSelect.appendChild(opt);
+          }
+          if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
+            modelSelect.value = prev;
+          }
         }
       }
 
@@ -1542,23 +1730,27 @@
         }
       });
 
-      openLoginBtn.addEventListener("click", () => {
-        setLoginError("");
-        loginModal.classList.add("open");
-        loginUsername.focus();
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.user = { username: "", role: "guest", credits: 0 };
+        state.convId = "conv-" + Date.now();
+        state.messages = [];
+        persistUserSession(null);
+        renderUser();
+        renderConversation();
+        historyList.innerHTML = "";
+        loginUsername.value = "";
+        loginPassword.value = "";
+        loginSecret.value = "";
+        regUsername.value = "";
+        regPassword.value = "";
+        regSecret.value = "";
+        openAuthModal("login");
       });
 
-      closeLoginBtn.addEventListener("click", () => {
-        if (!state.user || !state.user.username) return;
-        loginModal.classList.remove("open");
-      });
-
-      async function handleAuthSubmit(endpoint) {
-        const uname = loginUsername.value.trim();
-        const pw = loginPassword.value.trim();
-        const secret = loginSecret.value.trim();
+      async function sendAuthRequest(endpoint, uname, pw, secret) {
         if (!uname) {
-          setLoginError("Vui lòng nhập tên người dùng!");
+          setAuthError("Vui lòng nhập tên người dùng!");
           return;
         }
 
@@ -1576,11 +1768,11 @@
           const errMsg = typeof data.detail === "string"
             ? data.detail
             : (data.detail?.message || "Thao tác không thành công!");
-          setLoginError(errMsg);
+          setAuthError(errMsg);
           return;
         }
 
-        setLoginError("");
+        setAuthError("");
         state.user = data.user;
         persistUserSession(state.user);
         state.convId = "conv-" + Date.now();
@@ -1588,12 +1780,29 @@
         renderUser();
         renderConversation();
         await fetchHistory();
-        loginModal.classList.remove("open");
+        authModal.classList.remove("open");
         promptInput.focus();
       }
 
-      registerBtn.addEventListener("click", () => handleAuthSubmit("/api/register"));
-      submitLoginBtn.addEventListener("click", () => handleAuthSubmit("/api/login"));
+      doLoginBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sendAuthRequest(
+          "/api/login",
+          loginUsername.value.trim(),
+          loginPassword.value.trim(),
+          loginSecret.value.trim()
+        );
+      });
+
+      doRegisterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sendAuthRequest(
+          "/api/register",
+          regUsername.value.trim(),
+          regPassword.value.trim(),
+          regSecret.value.trim()
+        );
+      });
 
       /* ==================== AUDIO PLAYER ==================== */
       audio.volume = Number(volumeSlider.value);
@@ -1735,7 +1944,7 @@
           await fetchHistory();
         }
         if (window.location.pathname === "/app") {
-          openChatView(false);
+          openChatView(false, true);
         }
       });
     })();
