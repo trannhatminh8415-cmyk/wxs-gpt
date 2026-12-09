@@ -31,8 +31,8 @@
       background-color: #070405;
       background-image:
         radial-gradient(ellipse 80% 40% at 50% 0%, rgba(220, 38, 38, 0.24), transparent 72%),
-        linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
       background-size: 100% 100%, 44px 44px, 44px 44px;
       line-height: 1.55;
     }
@@ -186,7 +186,6 @@
       border-color: rgba(248, 113, 113, 0.6);
     }
 
-    /* Hero chia 2 cột + Preview Chat */
     .wxs-cs-hero-split {
       max-width: 1180px;
       margin: 0 auto 64px;
@@ -387,7 +386,6 @@
       font-weight: 600;
     }
 
-    /* Lưới thẻ tính năng & FAQ & Footer */
     .wxs-cs-section {
       max-width: 1180px;
       margin: 0 auto 56px;
@@ -562,7 +560,11 @@
       display: none;
       height: 100vh;
       width: 100%;
-      background: #070405;
+      background-color: #070405;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
       color: #f4f4f6;
       overflow: hidden;
     }
@@ -575,7 +577,7 @@
 
     .wxs-sidebar {
       width: 270px;
-      background: #0d0608;
+      background: rgba(13, 6, 8, 0.92);
       border-right: 1px solid rgba(239, 68, 68, 0.22);
       display: flex;
       flex-direction: column;
@@ -676,6 +678,23 @@
       font-weight: 600;
     }
 
+    .wxs-auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wxs-logged-panel {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
     .wxs-auth-row {
       display: flex;
       gap: 6px;
@@ -699,7 +718,10 @@
       min-width: 0;
       background:
         radial-gradient(ellipse 80% 35% at 50% 0%, rgba(220, 38, 38, 0.18), transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
         #070405;
+      background-size: 100% 100%, 44px 44px, 44px 44px, 100% 100%;
     }
 
     .wxs-chat-header {
@@ -1004,12 +1026,23 @@
             <span id="wxsCurrentUserLabel">Tài khoản: guest</span>
             <span id="wxsCreditsLabel">Credits: --</span>
           </div>
-          <input type="text" class="wxs-auth-input" id="wxsAuthUsername" placeholder="Tên tài khoản" />
-          <input type="password" class="wxs-auth-input" id="wxsAuthPassword" placeholder="Mật khẩu" />
-          <div class="wxs-auth-row">
-            <button type="button" class="wxs-btn" id="wxsLoginBtn">Đăng nhập</button>
-            <button type="button" class="wxs-btn-secondary" id="wxsRegisterBtn">Đăng ký</button>
+
+          <!-- Khi đã đăng nhập: ẩn form đăng nhập, hiện nút Đăng xuất -->
+          <div class="wxs-logged-panel" id="wxsLoggedPanel">
+            <span id="wxsLoggedName" style="font-weight:700;color:#ffffff;"></span>
+            <button type="button" class="wxs-btn-secondary" id="wxsLogoutBtn">Đăng xuất</button>
           </div>
+
+          <!-- Khi chưa đăng nhập (guest): hiện form Đăng nhập / Đăng ký -->
+          <div class="wxs-auth-form" id="wxsAuthForm">
+            <input type="text" class="wxs-auth-input" id="wxsAuthUsername" placeholder="Tên tài khoản" />
+            <input type="password" class="wxs-auth-input" id="wxsAuthPassword" placeholder="Mật khẩu" />
+            <div class="wxs-auth-row">
+              <button type="button" class="wxs-btn" id="wxsLoginBtn">Đăng nhập</button>
+              <button type="button" class="wxs-btn-secondary" id="wxsRegisterBtn">Đăng ký</button>
+            </div>
+          </div>
+
           <div id="wxsAuthMsg" style="color:#fca5a5;min-height:16px;"></div>
         </div>
       </aside>
@@ -1065,6 +1098,9 @@
       var creditsLabelEl = document.getElementById("wxsCreditsLabel");
       var authMsgEl = document.getElementById("wxsAuthMsg");
       var titleEl = document.getElementById("wxsChatTitle");
+      var authFormEl = document.getElementById("wxsAuthForm");
+      var loggedPanelEl = document.getElementById("wxsLoggedPanel");
+      var loggedNameEl = document.getElementById("wxsLoggedName");
 
       var state = {
         username: localStorage.getItem("wxs_username") || "guest",
@@ -1073,6 +1109,17 @@
         title: "Cuộc trò chuyện mới",
         messages: []
       };
+
+      function isLoggedIn() {
+        return Boolean(state.username && state.username !== "guest");
+      }
+
+      function syncAuthPanels() {
+        var logged = isLoggedIn();
+        if (authFormEl) authFormEl.style.display = logged ? "none" : "flex";
+        if (loggedPanelEl) loggedPanelEl.style.display = logged ? "flex" : "none";
+        if (loggedNameEl) loggedNameEl.textContent = state.username;
+      }
 
       function isAppPath() {
         var p = window.location.pathname.replace(/\/+$/, "");
@@ -1084,6 +1131,7 @@
         if (landingEl) landingEl.style.display = onApp ? "none" : "block";
         if (chatEl) chatEl.style.display = onApp ? "block" : "none";
         document.title = onApp ? "WXS-GPT // Chat" : "WXS-GPT";
+        syncAuthPanels();
         if (onApp) {
           refreshUser();
           loadModels();
@@ -1107,11 +1155,12 @@
         if (creditsLabelEl) {
           creditsLabelEl.textContent = state.credits === null ? "Credits: --" : "Credits: " + state.credits;
         }
+        syncAuthPanels();
       }
 
       async function refreshUser() {
         updateUserUI();
-        if (!state.username || state.username === "guest") return;
+        if (!isLoggedIn()) return;
         try {
           var res = await fetch("/api/user/" + encodeURIComponent(state.username));
           if (!res.ok) return;
@@ -1223,20 +1272,39 @@
           state.username = userObj.username || username;
           state.credits = typeof userObj.credits === "number" ? userObj.credits : state.credits;
           localStorage.setItem("wxs_username", state.username);
-          if (authMsgEl) authMsgEl.textContent = "Đã vào: " + state.username;
+          if (uEl) uEl.value = "";
+          if (pEl) pEl.value = "";
+          if (authMsgEl) authMsgEl.textContent = "Đã đăng nhập: " + state.username;
           updateUserUI();
           loadConversations();
-        } catch (err) {
+        } catch (_) {
           if (authMsgEl) authMsgEl.textContent = "Không kết nối được máy chủ.";
         }
       }
 
       var loginBtn = document.getElementById("wxsLoginBtn");
       var registerBtn = document.getElementById("wxsRegisterBtn");
+      var logoutBtn = document.getElementById("wxsLogoutBtn");
       var newChatBtn = document.getElementById("wxsNewChatBtn");
 
       if (loginBtn) loginBtn.onclick = function () { authAction("/api/login"); };
       if (registerBtn) registerBtn.onclick = function () { authAction("/api/register"); };
+      if (logoutBtn) {
+        logoutBtn.onclick = function () {
+          state.username = "guest";
+          state.credits = null;
+          state.convId = "conv-" + Date.now();
+          state.title = "Cuộc trò chuyện mới";
+          state.messages = [];
+          localStorage.removeItem("wxs_username");
+          if (titleEl) titleEl.textContent = state.title;
+          if (authMsgEl) authMsgEl.textContent = "Đã đăng xuất.";
+          renderMessages();
+          updateUserUI();
+          loadConversations();
+        };
+      }
+
       if (newChatBtn) {
         newChatBtn.onclick = function () {
           state.convId = "conv-" + Date.now();
