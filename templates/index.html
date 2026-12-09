@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WXS-GPT // Cybersecurity AI Workstation</title>
+  <title>WXS-GPT // Cybersecurity AI</title>
   <link rel="icon" href="/favicon.ico" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#ff1e56" />
+  <meta name="theme-color" content="#e62e2d" />
   <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07070c;
-      --panel: #101018;
-      --panel-2: #161622;
-      --border: #272738;
-      --accent: #ff1e56;
-      --accent-glow: rgba(255, 30, 86, 0.35);
-      --text: #f1f1f7;
-      --muted: #9898b0;
+      --bg-black: #060304;
+      --bg-dark: #0d0506;
+      --card-bg: rgba(18, 7, 8, 0.86);
+      --card-border: rgba(230, 46, 45, 0.24);
+      --card-border-hover: rgba(230, 46, 45, 0.65);
+      --red: #e62e2d;
+      --red-bright: #ff3b30;
+      --red-glow: rgba(230, 46, 45, 0.35);
+      --text: #f5f0f0;
+      --muted: #9e8a8b;
+      --grid-line: rgba(230, 46, 45, 0.07);
     }
 
     * {
@@ -26,101 +29,366 @@
       padding: 0;
     }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Minecraft', 'Segoe UI', monospace;
-      height: 100vh;
-      overflow: hidden;
+    html {
+      scroll-behavior: smooth;
     }
 
-    /* ================= MÀN HÌNH CHÀO (INTRO / WELCOME) ================= */
-    #intro-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
+    body {
+      background-color: var(--bg-black);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .pixel-font {
+      font-family: 'Minecraft', 'Segoe UI', monospace;
+    }
+
+    /* ================= LANDING / WELCOME PAGE (ĐỎ - ĐEN NHƯ MẪU) ================= */
+    #landing-view {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      background-color: var(--bg-black);
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(165, 18, 18, 0.28) 0%, rgba(6, 3, 4, 0.94) 62%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      padding: 24px 20px 80px;
+      z-index: 50;
+    }
+
+    #landing-view.hidden-view {
+      display: none !important;
+    }
+
+    /* Thanh nav bo tròn phía trên */
+    .top-pill-nav {
+      max-width: 980px;
+      margin: 0 auto 68px;
+      height: 58px;
+      padding: 0 14px 0 24px;
+      border-radius: 14px;
+      background: rgba(18, 6, 7, 0.85);
+      border: 1px solid rgba(230, 46, 45, 0.28);
+      backdrop-filter: blur(10px);
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: #c8b6b7;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff5e57, #b81414 70%, #3b0404);
+      box-shadow: 0 0 14px var(--red-glow);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      text-align: center;
-      background: radial-gradient(circle at center, #1b0b18 0%, #07070c 70%);
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      font-size: 0.78rem;
     }
 
-    #intro-screen.intro-hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .blackhole-ring {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #000 45%, #ff1e56 68%, transparent 74%);
-      box-shadow: 0 0 45px var(--accent-glow), inset 0 0 25px #ff1e56;
-      animation: spinHole 6s linear infinite;
-      margin-bottom: 24px;
-    }
-
-    @keyframes spinHole {
-      from { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.05); }
-      to { transform: rotate(360deg) scale(1); }
-    }
-
-    .intro-title {
-      font-size: 2.5rem;
-      letter-spacing: 3px;
+    .btn-red {
+      background: linear-gradient(180deg, #f03837 0%, #c91e1d 100%);
       color: #fff;
-      text-shadow: 0 0 18px var(--accent-glow);
-      margin-bottom: 12px;
-    }
-
-    .intro-scope {
-      max-width: 680px;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: #c8c8dc;
-      background: rgba(16, 16, 24, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 24px;
-    }
-
-    .btn-continue {
-      background: var(--accent);
-      color: #fff;
-      border: none;
+      border: 1px solid rgba(255, 110, 110, 0.35);
       border-radius: 10px;
-      padding: 14px 36px;
-      font-family: inherit;
-      font-size: 1.05rem;
-      letter-spacing: 2px;
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 0.92rem;
       cursor: pointer;
-      box-shadow: 0 0 24px var(--accent-glow);
+      box-shadow: 0 0 22px rgba(230, 46, 45, 0.32);
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
-    .btn-continue:hover {
-      transform: translateY(-2px);
+    .btn-red:hover {
+      transform: translateY(-1px);
       filter: brightness(1.1);
     }
 
-    /* ================= BỐ CỤC APP CHÍNH ================= */
-    #app-shell {
+    .btn-ghost-dark {
+      background: rgba(24, 10, 11, 0.9);
+      color: #f2e8e8;
+      border: 1px solid rgba(230, 46, 45, 0.28);
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-ghost-dark:hover {
+      border-color: var(--red);
+      background: rgba(38, 12, 14, 0.95);
+    }
+
+    /* Hero 2 cột */
+    .hero-grid {
+      max-width: 1080px;
+      margin: 0 auto 96px;
       display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #c78b8c;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      box-shadow: 0 0 8px var(--red-bright);
+    }
+
+    .hero-title {
+      font-size: 3.35rem;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+
+    .hero-title .accent {
+      display: block;
+      color: var(--red);
+      text-shadow: 0 0 28px rgba(230, 46, 45, 0.35);
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      max-width: 490px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions .btn-red {
+      padding: 13px 26px;
+      font-size: 0.96rem;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: #8f7a7b;
+    }
+
+    .hero-badges span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Card Preview bên phải Hero */
+    .preview-card {
+      background: linear-gradient(180deg, rgba(22, 8, 9, 0.94) 0%, rgba(12, 4, 5, 0.96) 100%);
+      border: 1px solid rgba(230, 46, 45, 0.32);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 36px rgba(230, 46, 45, 0.12);
+      transform: rotate(-1.5deg);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(230, 46, 45, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .preview-prompt {
+      margin-left: auto;
+      max-width: 82%;
+      background: rgba(44, 14, 16, 0.85);
+      border: 1px solid rgba(230, 46, 45, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: #f3e6e6;
+      margin-bottom: 14px;
+    }
+
+    .preview-reply {
+      font-size: 0.84rem;
+      color: #c9b6b7;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .preview-steps {
+      background: rgba(10, 4, 5, 0.85);
+      border: 1px solid rgba(230, 46, 45, 0.22);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #dfd0d0;
+      margin-bottom: 14px;
+    }
+
+    .preview-steps div {
+      margin-top: 6px;
+    }
+
+    .preview-steps b {
+      color: var(--red-bright);
+      margin-right: 6px;
+    }
+
+    .preview-input-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 3, 4, 0.9);
+      border: 1px solid rgba(230, 46, 45, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #7d6768;
+    }
+
+    /* Section CAPABILITIES (7 thẻ đỏ-đen như Ảnh 3) */
+    .section-block {
+      max-width: 1080px;
+      margin: 0 auto 88px;
+    }
+
+    .section-center-head {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .section-tag {
+      font-size: 0.74rem;
+      letter-spacing: 2.2px;
+      color: var(--red-bright);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 2.35rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .cap-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cap-card:hover {
+      border-color: var(--card-border-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(230, 46, 45, 0.14);
+    }
+
+    .cap-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(230, 46, 45, 0.12);
+      border: 1px solid rgba(230, 46, 45, 0.35);
+      color: var(--red-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .cap-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .cap-card p {
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* ================= GIAO DIỆN CHAT APP CHÍNH (ĐỎ - ĐEN) ================= */
+    #app-shell {
+      display: none;
       grid-template-columns: 280px 1fr;
       height: 100vh;
+      background: var(--bg-black);
+    }
+
+    #app-shell.active-app {
+      display: grid;
     }
 
     .sidebar {
-      background: var(--panel);
-      border-right: 1px solid var(--border);
+      background: #0b0405;
+      border-right: 1px solid rgba(230, 46, 45, 0.24);
       display: flex;
       flex-direction: column;
       padding: 14px;
@@ -131,42 +399,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-row span {
-      color: var(--accent);
-      font-size: 1.1rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(230, 46, 45, 0.2);
     }
 
     .btn-mini {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #17080a;
+      color: #f3e8e8;
+      border: 1px solid rgba(230, 46, 45, 0.3);
       border-radius: 8px;
       padding: 6px 10px;
-      font-family: inherit;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
     .btn-mini:hover {
-      border-color: var(--accent);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
+      border-color: var(--red-bright);
     }
 
     .chat-history {
@@ -174,13 +422,12 @@
       overflow-y: auto;
       font-size: 0.82rem;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
-    /* Khung Tài khoản & Menu 3 nút */
     .user-box {
-      background: #0c0c12;
-      border: 1px solid var(--border);
+      background: #0f0506;
+      border: 1px solid rgba(230, 46, 45, 0.28);
       border-radius: 14px;
       padding: 10px;
       display: flex;
@@ -197,9 +444,9 @@
     }
 
     .badge-role {
-      background: rgba(255, 30, 86, 0.18);
-      color: var(--accent);
-      border: 1px solid var(--accent);
+      background: rgba(230, 46, 45, 0.18);
+      color: var(--red-bright);
+      border: 1px solid var(--red);
       border-radius: 6px;
       padding: 2px 6px;
       font-size: 0.72rem;
@@ -216,13 +463,12 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: #17171d;
-      color: #f3f3f8;
-      border: 1px solid #2b2b36;
+      background: #18090b;
+      color: #f5eded;
+      border: 1px solid rgba(230, 46, 45, 0.24);
       border-radius: 12px;
       padding: 11px 14px;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -230,41 +476,44 @@
     }
 
     .menu-card-btn:hover {
-      background: #20202a;
-      border-color: var(--accent);
+      background: #240c0f;
+      border-color: var(--red-bright);
     }
 
     .menu-card-btn svg {
       width: 18px;
       height: 18px;
-      stroke: #a6a6b8;
+      stroke: #c99b9c;
       flex-shrink: 0;
     }
 
-    /* ================= KHUNG CHAT CHÍNH ================= */
     .main-area {
       display: flex;
       flex-direction: column;
       height: 100vh;
+      background-color: var(--bg-black);
+      background-image:
+        linear-gradient(to right, rgba(230, 46, 45, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(230, 46, 45, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
 
     .topbar {
-      height: 54px;
-      border-bottom: 1px solid var(--border);
+      height: 56px;
+      border-bottom: 1px solid rgba(230, 46, 45, 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 18px;
-      background: rgba(16, 16, 24, 0.85);
+      background: rgba(12, 4, 5, 0.92);
     }
 
     .topbar select {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #18090b;
+      color: #fff;
+      border: 1px solid rgba(230, 46, 45, 0.35);
       border-radius: 8px;
-      padding: 6px 10px;
-      font-family: inherit;
+      padding: 7px 12px;
     }
 
     .messages {
@@ -274,7 +523,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      font-family: 'Segoe UI', system-ui, sans-serif;
     }
 
     .msg {
@@ -288,14 +536,14 @@
 
     .msg.user {
       align-self: flex-end;
-      background: #231320;
-      border: 1px solid var(--accent);
+      background: #2b0d10;
+      border: 1px solid var(--red);
     }
 
     .msg.bot {
       align-self: flex-start;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+      background: #140709;
+      border: 1px solid rgba(230, 46, 45, 0.25);
     }
 
     .msg table {
@@ -307,40 +555,39 @@
 
     .msg th,
     .msg td {
-      border: 1px solid #343448;
+      border: 1px solid rgba(230, 46, 45, 0.32);
       padding: 8px 10px;
       text-align: left;
     }
 
     .msg th {
-      background: #1f1420;
-      color: #ff6b8b;
+      background: #260a0d;
+      color: #ff6b6b;
     }
 
     .composer {
-      border-top: 1px solid var(--border);
+      border-top: 1px solid rgba(230, 46, 45, 0.22);
       padding: 14px 18px;
       display: flex;
       gap: 10px;
-      background: var(--panel);
+      background: #0b0405;
     }
 
     .composer input {
       flex: 1;
-      background: #0b0b12;
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #140608;
+      color: #fff;
+      border: 1px solid rgba(230, 46, 45, 0.3);
       border-radius: 10px;
       padding: 12px 14px;
-      font-family: inherit;
     }
 
-    /* ================= MODAL ĐĂNG NHẬP & CÀI ĐẶT ================= */
+    /* ================= MODAL ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 5000;
-      background: rgba(0, 0, 0, 0.72);
+      z-index: 6000;
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -354,11 +601,11 @@
     .modal-card {
       width: 100%;
       max-width: 430px;
-      background: var(--panel);
-      border: 1px solid var(--accent);
+      background: #120607;
+      border: 1px solid var(--red);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 0 30px var(--accent-glow);
+      box-shadow: 0 0 32px rgba(230, 46, 45, 0.28);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -373,81 +620,202 @@
     .tab-btn {
       padding: 9px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-family: inherit;
+      border: 1px solid rgba(230, 46, 45, 0.28);
+      background: #1a080a;
+      color: #fff;
       cursor: pointer;
     }
 
     .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--red);
+      border-color: var(--red);
     }
 
     .modal-card input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #090910;
+      border: 1px solid rgba(230, 46, 45, 0.28);
+      background: #090304;
       color: #fff;
-      font-family: inherit;
     }
 
     .status-box {
-      font-size: 0.8rem;
-      color: #ff8fa8;
+      font-size: 0.82rem;
+      color: #ff7b7b;
       min-height: 18px;
     }
 
-    @media (max-width: 780px) {
-      #app-shell {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        display: none;
-      }
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .cap-grid { grid-template-columns: repeat(2, 1fr); }
+      .preview-card { transform: none; }
+    }
+
+    @media (max-width: 640px) {
+      .cap-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2.4rem; }
+      #app-shell.active-app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- MÀN HÌNH CHÀO: CHỈ ẨN KHI BẤM CONTINUE -->
-  <section id="intro-screen">
-    <div class="blackhole-ring"></div>
-    <h1 class="intro-title">WXS-GPT</h1>
-    <p class="intro-scope">
-      WormGPT is a hosted AI assistant tuned for security professionals. It engages with red and blue team work,
-      vulnerability research, exploit theory, secure code review, and CTFs at the technical depth professionals need —
-      while refusing requests that target real systems the user does not own or have authorization to test.
-      See the Terms of Service for the full scope.
-    </p>
-    <button id="btn-continue" class="btn-continue" type="button">CONTINUE</button>
-  </section>
+  <!-- ================= TRANG MỞ ĐẦU ĐỎ - ĐEN (ĐỨNG YÊN CHO TỚI KHI BẤM VÀO APP) ================= -->
+  <div id="landing-view">
+    <nav class="top-pill-nav">
+      <div class="nav-links">
+        <a href="#capabilities">Features</a>
+        <a href="#scope-faq">Pricing</a>
+      </div>
+      <div class="nav-brand">
+        <span class="brand-orb">W</span>
+        <span class="pixel-font">WXS-GPT</span>
+      </div>
+      <div class="nav-links">
+        <a href="#scope-faq">FAQ</a>
+        <button id="btn-nav-enter" class="btn-red" type="button">Enter App</button>
+      </div>
+    </nav>
 
-  <!-- GIAO DIỆN CHÍNH -->
+    <section class="hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>WORMGPT / CYBERSECURITY AI</span>
+        </div>
+        <h1 class="hero-title">
+          Cybersecurity research.
+          <span class="accent">Uncensored AI.</span>
+        </h1>
+        <p class="hero-desc">
+          Go deeper into cybersecurity. Investigate vulnerabilities, review code, analyze threats,
+          and turn security research into clear next steps — in one focused AI workspace.
+        </p>
+        <div class="hero-actions">
+          <button id="btn-hero-enter" class="btn-red" type="button">Get WXS-GPT</button>
+          <a href="#capabilities" style="text-decoration:none;">
+            <button class="btn-ghost-dark" type="button">Explore Capabilities</button>
+          </a>
+        </div>
+        <div class="hero-badges">
+          <span>🛡 Privacy First</span>
+          <span>🔒 Encrypted</span>
+          <span>👤 Anonymous</span>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-header">
+          <div class="nav-brand" style="font-size:0.9rem;">
+            <span class="brand-orb" style="width:22px;height:22px;font-size:0.68rem;">W</span>
+            <span>WXS-GPT // PRO 10X</span>
+          </div>
+          <span class="badge-role">ONLINE</span>
+        </div>
+        <div class="preview-prompt">
+          Build an offensive security assessment plan for my web app's staging environment.
+        </div>
+        <div class="preview-reply">
+          <strong style="color:#fff;">Start with the attack surface.</strong><br />
+          Map the exposed endpoints, identify trust boundaries, and prioritize the paths an attacker could use to gain access.
+        </div>
+        <div class="preview-steps">
+          <div style="font-size:0.7rem;letter-spacing:1.4px;color:#e62e2d;">ASSESSMENT PLAN</div>
+          <div><b>01</b> Map endpoints &amp; entry points</div>
+          <div><b>02</b> Test authentication &amp; access control</div>
+          <div><b>03</b> Validate input &amp; document findings</div>
+        </div>
+        <div class="preview-input-bar">
+          <span>Message WXS-GPT...</span>
+          <button id="btn-preview-enter" class="btn-red" style="padding:6px 12px;font-size:0.8rem;" type="button">↑</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section-block">
+      <div class="section-center-head">
+        <div class="section-tag">CAPABILITIES</div>
+        <h2 class="section-title">AI tools for cybersecurity professionals</h2>
+        <p class="section-sub">Everything you need for professional AI-powered security research.</p>
+      </div>
+
+      <div class="cap-grid">
+        <div class="cap-card">
+          <div class="cap-icon">🛡</div>
+          <h3>Privacy Focused</h3>
+          <p>All conversations encrypted. Local &amp; private session controls with anonymous access.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">∞</div>
+          <h3>Technical Depth</h3>
+          <p>Real answers for security professionals — vulnerability research, exploit theory, defensive hardening — without unnecessary hedging.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">&lt;/&gt;</div>
+          <h3>Secure Code Review</h3>
+          <p>Review application code, investigate errors, and explore safer implementations across popular programming languages.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">⚡</div>
+          <h3>Lightning Fast</h3>
+          <p>Low latency streaming responses powered by WORMGPT-PRO (DEEP 10X) architecture.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">⬆</div>
+          <h3>File &amp; Audio Workspace</h3>
+          <p>Attach text, code, configuration, log files, and audio tracks directly in your workstation.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">&gt;_</div>
+          <h3>Ethical Hacking</h3>
+          <p>Penetration testing, vulnerability analysis, CTFs, and red/blue team support for authorized targets.</p>
+        </div>
+        <div class="cap-card">
+          <div class="cap-icon">🎧</div>
+          <h3>Admin &amp; Moderation</h3>
+          <p>Built-in role management, credit allocation, and real-time ban board controls.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="scope-faq" class="section-block" style="margin-bottom:0;">
+      <div class="cap-card" style="max-width:860px;margin:0 auto;text-align:center;">
+        <div class="section-tag">AUTHORIZED SCOPE</div>
+        <p style="font-size:0.92rem;line-height:1.65;color:#d6c4c5;margin-bottom:18px;">
+          WormGPT is a hosted AI assistant tuned for security professionals. It engages with red and blue team work,
+          vulnerability research, exploit theory, secure code review, and CTFs at the technical depth professionals need —
+          while refusing requests that target real systems the user does not own or have authorization to test.
+          See the Terms of Service for the full scope.
+        </p>
+        <button id="btn-bottom-enter" class="btn-red" type="button">CONTINUE TO WORKSPACE →</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= GIAO DIỆN WORKSPACE CHAT ================= -->
   <div id="app-shell">
     <aside class="sidebar">
       <div class="brand-row">
-        <span>✦ WXS-GPT</span>
-        <button id="btn-show-intro" class="btn-mini" type="button">HOME</button>
+        <span class="pixel-font" style="color:var(--red-bright);font-size:1.05rem;">✦ WXS-GPT</span>
+        <button id="btn-back-home" class="btn-mini pixel-font" type="button">HOME</button>
       </div>
 
-      <button id="btn-new-chat" class="btn-primary" type="button">+ CUỘC TRÒ CHUYỆN MỚI</button>
+      <button id="btn-new-chat" class="btn-red pixel-font" type="button">+ CUỘC TRÒ CHUYỆN MỚI</button>
 
-      <div class="chat-history" id="chat-history">
-        Lệnh nhanh:<br />
-        • /banlist<br />
-        • /banned @user 7d lý do<br />
-        • /unban @user<br />
-        • /ogive @user 500
+      <div class="chat-history">
+        <strong style="color:#d6c4c5;">Lệnh quản trị nhanh:</strong><br />
+        • <code>/banlist</code><br />
+        • <code>/banned @user 7d lý do</code><br />
+        • <code>/unban @user</code><br />
+        • <code>/ogive @user 500</code>
       </div>
 
       <!-- KHUNG TÀI KHOẢN & 3 NÚT MENU -->
       <div class="user-box">
         <div class="user-meta">
-          <span id="ui-username">CHƯA ĐĂNG NHẬP</span>
-          <span id="ui-role" class="badge-role">GUEST</span>
+          <span id="ui-username" class="pixel-font">CHƯA ĐĂNG NHẬP</span>
+          <span id="ui-role" class="badge-role pixel-font">GUEST</span>
         </div>
         <div style="font-size:0.78rem;color:var(--muted);padding:0 4px;">
           CREDITS: <strong id="ui-credits" style="color:#fff;">0</strong>
@@ -485,11 +853,11 @@
 
     <main class="main-area">
       <header class="topbar">
-        <select id="model-select">
+        <select id="model-select" class="pixel-font">
           <option value="wormgpt-pro">WORMGPT-PRO (DEEP 10X)</option>
           <option value="wxs-fast">WXS-FAST</option>
         </select>
-        <span style="font-size:0.78rem;color:var(--muted);">MADE BY N.MINHX</span>
+        <span class="pixel-font" style="font-size:0.78rem;color:var(--muted);">MADE BY N.MINHX</span>
       </header>
 
       <div class="messages" id="messages">
@@ -503,7 +871,7 @@
           placeholder="Nhập tin nhắn, /ogive, /banlist, /unban hoặc /banned @user 7d lý do..."
           autocomplete="off"
         />
-        <button class="btn-primary" type="submit">GỬI</button>
+        <button class="btn-red pixel-font" type="submit">GỬI</button>
       </form>
     </main>
   </div>
@@ -512,18 +880,18 @@
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>TÀI KHOẢN WXS-GPT</strong>
+        <strong class="pixel-font">TÀI KHOẢN WXS-GPT</strong>
         <button id="btn-close-auth" class="btn-mini" type="button">✕</button>
       </div>
       <div class="tab-row">
-        <button id="tab-login" class="tab-btn active" type="button">ĐĂNG NHẬP</button>
-        <button id="tab-register" class="tab-btn" type="button">ĐĂNG KÍ</button>
+        <button id="tab-login" class="tab-btn active pixel-font" type="button">ĐĂNG NHẬP</button>
+        <button id="tab-register" class="tab-btn pixel-font" type="button">ĐĂNG KÍ</button>
       </div>
       <div class="status-box" id="auth-status"></div>
       <input id="auth-username" type="text" placeholder="Tên tài khoản (VD: IDONTKNOW)" />
       <input id="auth-password" type="password" placeholder="Mật khẩu" />
       <input id="auth-secret" type="password" placeholder="Code Secret Admin (nếu có)" />
-      <button id="btn-submit-auth" class="btn-primary" type="button">XÁC NHẬN</button>
+      <button id="btn-submit-auth" class="btn-red pixel-font" type="button">XÁC NHẬN</button>
     </div>
   </div>
 
@@ -531,14 +899,14 @@
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>CÀI ĐẶT HỆ THỐNG</strong>
+        <strong class="pixel-font">CÀI ĐẶT HỆ THỐNG</strong>
         <button id="btn-close-settings" class="btn-mini" type="button">✕</button>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;font-family:'Segoe UI',sans-serif;font-size:0.9rem;cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;cursor:pointer;">
         <input id="toggle-stream" type="checkbox" checked style="width:auto;" />
         <span>Bật chế độ streaming phản hồi theo từng đoạn</span>
       </label>
-      <p style="font-family:'Segoe UI',sans-serif;font-size:0.84rem;color:#c8c8dc;line-height:1.5;">
+      <p style="font-size:0.84rem;color:#c8b6b7;line-height:1.5;">
         WormGPT tập trung vào red/blue team, nghiên cứu lỗ hổng, lý thuyết khai thác, rà soát mã nguồn an toàn và CTF trên các hệ thống được phép kiểm thử.
       </p>
       <button id="btn-clear-chat" class="btn-mini" type="button">Xóa lịch sử khung chat hiện tại</button>
@@ -546,7 +914,28 @@
   </div>
 
   <script>
-    // 1. SERVICE WORKER & PWA INSTALL
+    // 1. CHUYỂN GIỮA TRANG ĐỎ-ĐEN MỞ ĐẦU VÀ KHUNG CHAT (KHÔNG BAO GIỜ TỰ NHẢY)
+    const landingView = document.getElementById('landing-view');
+    const appShell = document.getElementById('app-shell');
+
+    function enterWorkspace() {
+      landingView.classList.add('hidden-view');
+      appShell.classList.add('active-app');
+    }
+
+    function backToLanding() {
+      appShell.classList.remove('active-app');
+      landingView.classList.remove('hidden-view');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    ['btn-nav-enter', 'btn-hero-enter', 'btn-preview-enter', 'btn-bottom-enter'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', enterWorkspace);
+    });
+    document.getElementById('btn-back-home').addEventListener('click', backToLanding);
+
+    // 2. SERVICE WORKER & PWA INSTALL
     let deferredInstallPrompt = null;
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -564,15 +953,6 @@
       } else {
         alert('Để cài đặt ứng dụng: bấm biểu tượng Cài đặt trên thanh địa chỉ hoặc menu trình duyệt -> Cài đặt ứng dụng.');
       }
-    });
-
-    // 2. MÀN HÌNH CHÀO: CHỈ ẨN KHI NGƯỜI DÙNG BẤM CONTINUE
-    const introScreen = document.getElementById('intro-screen');
-    document.getElementById('btn-continue').addEventListener('click', () => {
-      introScreen.classList.add('intro-hidden');
-    });
-    document.getElementById('btn-show-intro').addEventListener('click', () => {
-      introScreen.classList.remove('intro-hidden');
     });
 
     // 3. QUẢN LÝ TÀI KHOẢN
@@ -609,9 +989,7 @@
         authModal.classList.add('open');
       }
     });
-    document.getElementById('btn-close-auth').addEventListener('click', () => {
-      authModal.classList.remove('open');
-    });
+    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.remove('open'));
 
     document.getElementById('tab-login').addEventListener('click', () => {
       authMode = 'login';
@@ -653,12 +1031,8 @@
 
     // 4. MODAL CÀI ĐẶT
     const settingsModal = document.getElementById('settings-modal');
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
-      settingsModal.classList.add('open');
-    });
-    document.getElementById('btn-close-settings').addEventListener('click', () => {
-      settingsModal.classList.remove('open');
-    });
+    document.getElementById('btn-open-settings').addEventListener('click', () => settingsModal.classList.add('open'));
+    document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.remove('open'));
     document.getElementById('btn-clear-chat').addEventListener('click', () => {
       document.getElementById('messages').innerHTML = '';
       settingsModal.classList.remove('open');
@@ -667,7 +1041,7 @@
       document.getElementById('messages').innerHTML = '';
     });
 
-    // 5. TẢI DANH SÁCH MODEL TỪ /api/models
+    // 5. TẢI DANH SÁCH MODEL
     fetch('/api/models')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -679,12 +1053,9 @@
       })
       .catch(() => {});
 
-    // 6. RENDER NỘI DUNG CÓ HỖ TRỢ BẢNG MARKDOWN
+    // 6. FORMAT BẢNG MARKDOWN & GỬI TIN NHẮN
     function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function renderFormattedText(rawText) {
