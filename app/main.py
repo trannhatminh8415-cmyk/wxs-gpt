@@ -42,8 +42,8 @@ PRO_BACKEND_MODEL = os.getenv("WXS_PRO_BACKEND_MODEL", FALLBACK_MODEL)
 DEFAULT_NUM_CTX = int(os.getenv("WXS_NUM_CTX", "4096"))
 DEFAULT_NUM_PREDICT = int(os.getenv("WXS_NUM_PREDICT", "1024"))
 
-raw_mult = int(os.getenv("WXS_PRO_MULTIPLIER", "4"))
-PRO_MULTIPLIER = max(2, min(5, raw_mult))
+raw_mult = int(os.getenv("WXS_PRO_MULTIPLIER", "10"))
+PRO_MULTIPLIER = max(2, min(10, raw_mult))
 
 ADMIN_SECRET_CODE = os.getenv("WXS_ADMIN_CODE", "1211842015")
 INITIAL_CREDITS = 500
@@ -109,8 +109,17 @@ def _now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _now_local() -> datetime:
+    return datetime.now().astimezone()
+
+
 def _now_iso() -> str:
     return _now_utc().isoformat()
+
+
+def _format_dt_vn(dt: datetime) -> str:
+    local_dt = dt.astimezone()
+    return local_dt.strftime("%d/%m/%Y %H:%M:%S")
 
 
 # ==================== QUẢN LÝ NGƯỜI DÙNG & DANH SÁCH BAN ====================
@@ -133,7 +142,7 @@ def _save_bans(bans: Dict[str, Dict[str, Any]]) -> None:
 
 
 def _check_active_ban(username: str) -> Optional[Dict[str, Any]]:
-    key = username.strip().lower()
+    key = (username or "").strip().lower()
     if not key:
         return None
     bans = _load_bans()
@@ -155,30 +164,92 @@ def _check_active_ban(username: str) -> Optional[Dict[str, Any]]:
     return entry
 
 
-def _parse_duration_to_expiry(duration_text: str) -> tuple[Optional[str], str]:
-    txt = (duration_text or "").strip().lower()
-    if not txt or txt in {"perm", "permanent", "forever", "vinhvien", "vĩnh viễn"}:
-        return None, "vĩnh viễn"
-    m = re.match(
-        r"^(\d+)\s*(s|sec|secs|second|seconds|giay|giây|m|min|mins|minute|minutes|phut|phút|h|hr|hrs|hour|hours|gio|giờ|d|day|days|ngay|ngày|w|wk|wks|week|weeks|tuan|tuần)$",
-        txt,
+def _extract_ban_duration_and_reason(tokens: List[str]) -> tuple[Optional[str], str, str, str]:
+    """
+    Trả về: (expires_at_iso, short_duration_label, time_display_full, reason)
+    Thứ tự cột bảng ban: Tên người dùng | Thời gian (ngày/tháng/năm giờ:phút:giây) | Lý do
+    Hỗ trợ: 1 min, 2min, 1 day, 2 day, 1 month, 2 month, perm / vĩnh viễn, hoặc không nhập thời gian.
+    """
+    now_dt = _now_utc()
+    start_str = _format_dt_vn(now_dt)
+
+    if not tokens:
+        return None, "vĩnh viễn", f"Vĩnh viễn (từ {start_str})", "Vi phạm quy định hệ thống"
+
+    unit_to_days_or_sec: Dict[str, tuple[str, int]] = {
+        "s": ("seconds", 1), "sec": ("seconds", 1), "secs": ("seconds", 1),
+        "second": ("seconds", 1), "seconds": ("seconds", 1), "giay": ("seconds", 1), "giây": ("seconds", 1),
+        "m": ("minutes", 1), "min": ("minutes", 1), "mins": ("minutes", 1),
+        "minute": ("minutes", 1), "minutes": ("minutes", 1), "phut": ("minutes", 1), "phút": ("minutes", 1),
+        "h": ("hours", 1), "hr": ("hours", 1), "hrs": ("hours", 1),
+        "hour": ("hours", 1), "hours": ("hours", 1), "gio": ("hours", 1), "giờ": ("hours", 1),
+        "d": ("days", 1), "day": ("days", 1), "days": ("days", 1),
+        "ngay": ("days", 1), "ngày": ("days", 1),
+        "w": ("weeks", 1), "wk": ("weeks", 1), "wks": ("weeks", 1),
+        "week": ("weeks", 1), "weeks": ("weeks", 1), "tuan": ("weeks", 1), "tuần": ("weeks", 1),
+        "mo": ("days", 30), "mon": ("days", 30), "month": ("days", 30), "months": ("days", 30),
+        "thang": ("days", 30), "tháng": ("days", 30),
+    }
+
+    first = tokens[0].strip().lower()
+    if first in {"perm", "permanent", "forever", "vinhvien", "vĩnh", "vĩnh viễn"}:
+        reason = " ".join(tokens[1:]).strip() or "Vi phạm quy định hệ thống"
+        return None, "vĩnh viễn", f"Vĩnh viễn (từ {start_str})", reason
+
+    m_joint = re.match(
+        r"^(\d+)(s|sec|secs|second|seconds|giay|giây|m|min|mins|minute|minutes|phut|phút|h|hr|hrs|hour|hours|gio|giờ|d|day|days|ngay|ngày|w|wk|wks|week|weeks|tuan|tuần|mo|mon|month|months|thang|tháng)$",
+        first,
     )
-    if not m:
-        return None, duration_text
-    val = int(m.group(1))
-    unit = m.group(2)
-    now = _now_utc()
-    if unit in {"s", "sec", "secs", "second", "seconds", "giay", "giây"}:
-        delta = timedelta(seconds=val)
-    elif unit in {"m", "min", "mins", "minute", "minutes", "phut", "phút"}:
-        delta = timedelta(minutes=val)
-    elif unit in {"h", "hr", "hrs", "hour", "hours", "gio", "giờ"}:
-        delta = timedelta(hours=val)
-    elif unit in {"d", "day", "days", "ngay", "ngày"}:
-        delta = timedelta(days=val)
-    else:
-        delta = timedelta(weeks=val)
-    return (now + delta).isoformat(), f"{val} {unit}"
+    if m_joint:
+        val = int(m_joint.group(1))
+        unit_raw = m_joint.group(2)
+        kind, mult = unit_to_days_or_sec[unit_raw]
+        delta = timedelta(**{kind: val * mult})
+        exp_dt = now_dt + delta
+        reason = " ".join(tokens[1:]).strip() or "Vi phạm quy định hệ thống"
+        time_full = f"{val} {unit_raw} | {start_str} -> {_format_dt_vn(exp_dt)}"
+        return exp_dt.isoformat(), f"{val} {unit_raw}", time_full, reason
+
+    if first.isdigit() and len(tokens) >= 2:
+        second = tokens[1].strip().lower()
+        if second in unit_to_days_or_sec:
+            val = int(first)
+            kind, mult = unit_to_days_or_sec[second]
+            delta = timedelta(**{kind: val * mult})
+            exp_dt = now_dt + delta
+            reason = " ".join(tokens[2:]).strip() or "Vi phạm quy định hệ thống"
+            time_full = f"{val} {second} | {start_str} -> {_format_dt_vn(exp_dt)}"
+            return exp_dt.isoformat(), f"{val} {second}", time_full, reason
+
+    reason = " ".join(tokens).strip() or "Vi phạm quy định hệ thống"
+    return None, "vĩnh viễn", f"Vĩnh viễn (từ {start_str})", reason
+
+
+def _build_ban_board_text(bans: Dict[str, Dict[str, Any]], heading: str = "BẢNG BAN TÀI KHOẢN") -> str:
+    rows: List[tuple[str, str, str]] = []
+    for key in list(bans.keys()):
+        active = _check_active_ban(key)
+        if not active:
+            continue
+        u_disp = f"@{active.get('username', key)}"
+        t_disp = str(active.get("time_display") or active.get("duration_label") or "vĩnh viễn")
+        r_disp = str(active.get("reason") or "Vi phạm quy định hệ thống")
+        rows.append((u_disp, t_disp, r_disp))
+
+    if not rows:
+        return f"{heading}\n+----------------+-----------------------------------------------+----------------------------+\n| Tên người dùng | Thời gian (ngày/tháng/năm giờ:phút:giây)    | Lý do                      |\n+----------------+-----------------------------------------------+----------------------------+\n| (Trống)        | -                                             | -                          |\n+----------------+-----------------------------------------------+----------------------------+"
+
+    c1 = max(len("Tên người dùng"), *(len(r[0]) for r in rows))
+    c2 = max(len("Thời gian (ngày/tháng/năm giờ:phút:giây)"), *(len(r[1]) for r in rows))
+    c3 = max(len("Lý do"), *(len(r[2]) for r in rows))
+
+    sep = f"+-{'-' * c1}-+-{'-' * c2}-+-{'-' * c3}-+"
+    header = f"| {'Tên người dùng'.ljust(c1)} | {'Thời gian (ngày/tháng/năm giờ:phút:giây)'.ljust(c2)} | {'Lý do'.ljust(c3)} |"
+    lines = [heading, sep, header, sep]
+    for u_val, t_val, r_val in rows:
+        lines.append(f"| {u_val.ljust(c1)} | {t_val.ljust(c2)} | {r_val.ljust(c3)} |")
+    lines.append(sep)
+    return "\n".join(lines)
 
 
 def _public_user(u: Dict[str, Any]) -> Dict[str, Any]:
@@ -205,7 +276,7 @@ def _get_or_create_user(
         raise HTTPException(
             status_code=403,
             detail={
-                "message": f"Tài khoản '{clean}' đã bị khóa ({ban.get('duration_label', 'vĩnh viễn')}). Lý do: {ban.get('reason', 'Vi phạm quy định')}",
+                "message": f"Tài khoản '{clean}' đã bị khóa ({ban.get('time_display') or ban.get('duration_label', 'vĩnh viễn')}). Lý do: {ban.get('reason', 'Vi phạm quy định')}",
                 "ban": ban,
             },
         )
@@ -214,9 +285,6 @@ def _get_or_create_user(
     clean_secret = (code_secret or "").strip()
     expected_secret = (os.getenv("WXS_ADMIN_CODE") or ADMIN_SECRET_CODE or "1211842015").strip()
     is_admin_secret = bool(clean_secret and clean_secret == expected_secret)
-
-    if clean_secret and not is_admin_secret:
-        print(f"[AUTH] Secret khong khop cho user '{clean}': nhap='{clean_secret}', ky_vong='{expected_secret}'")
 
     if key in users:
         user = users[key]
@@ -230,7 +298,6 @@ def _get_or_create_user(
                 user["credits"] = INITIAL_CREDITS
         users[key] = user
         _save_users(users)
-        print(f"[AUTH] Dang nhap '{clean}' -> role={user.get('role')}, credits={user.get('credits')}")
         return user
 
     if not create_if_missing:
@@ -246,7 +313,6 @@ def _get_or_create_user(
     }
     users[key] = user
     _save_users(users)
-    print(f"[AUTH] Dang ky '{clean}' -> role={user.get('role')}, credits={user.get('credits')}")
     return user
 
 
@@ -333,15 +399,9 @@ def _handle_slash_command(username: str, text: str) -> Optional[Dict[str, Any]]:
     parts = raw.split()
     cmd = parts[0].lower()
 
-    if cmd == "/banlist":
+    if cmd in {"/banlist", "/banboard"}:
         bans = _load_bans()
-        active = []
-        for k, v in list(bans.items()):
-            if _check_active_ban(k):
-                active.append(
-                    f"- @{v.get('username', k)}: {v.get('duration_label', 'vĩnh viễn')} | Lý do: {v.get('reason', 'Không rõ')}"
-                )
-        reply = "Danh sách tài khoản đang bị ban:\n" + ("\n".join(active) if active else "(Trống)")
+        reply = _build_ban_board_text(bans, heading="BẢNG BAN HIỆN TẠI")
         return {"reply": reply}
 
     caller = _get_or_create_user(username, create_if_missing=False)
@@ -363,23 +423,13 @@ def _handle_slash_command(username: str, text: str) -> Optional[Dict[str, Any]]:
         _save_users(users)
         return {"reply": f"Đã cộng {amount} credits cho @{target_name}. Số dư mới: {users[target_name.lower()]['credits']}"}
 
-    if cmd == "/banned":
+    if cmd in {"/banned", "/ban"}:
         if not is_admin:
             return {"reply": "Lỗi: Chỉ tài khoản ADMIN mới được dùng lệnh /banned."}
         if len(parts) < 2:
-            return {"reply": "Cú pháp: /banned @<username> [thời_hạn] [lý_do]"}
+            return {"reply": "Cú pháp: /banned @<username> [1 min | 2 day | 1 month | ...] [lý_do]"}
         target_name = parts[1].lstrip("@")
-        duration_token = parts[2] if len(parts) >= 3 else "perm"
-        exp_iso, dur_label = _parse_duration_to_expiry(duration_token)
-        if (
-            exp_iso is None
-            and duration_token.lower() not in {"perm", "permanent", "forever", "vinhvien", "vĩnh viễn"}
-            and len(parts) > 3
-        ):
-            reason = " ".join(parts[2:])
-            exp_iso, dur_label = None, "vĩnh viễn"
-        else:
-            reason = " ".join(parts[3:]) if len(parts) > 3 else "Vi phạm quy định hệ thống"
+        exp_iso, dur_label, time_display, reason = _extract_ban_duration_and_reason(parts[2:])
 
         bans = _load_bans()
         bans[target_name.lower()] = {
@@ -387,11 +437,13 @@ def _handle_slash_command(username: str, text: str) -> Optional[Dict[str, Any]]:
             "banned_by": username,
             "reason": reason,
             "duration_label": dur_label,
+            "time_display": time_display,
             "expires_at": exp_iso,
             "created_at": _now_iso(),
         }
         _save_bans(bans)
-        return {"reply": f"Đã ban @{target_name} ({dur_label}). Lý do: {reason}"}
+        board_text = _build_ban_board_text(bans, heading=f"ĐÃ BAN @{target_name} — BẢNG BAN")
+        return {"reply": board_text}
 
     if cmd == "/unban":
         if not is_admin:
@@ -403,7 +455,8 @@ def _handle_slash_command(username: str, text: str) -> Optional[Dict[str, Any]]:
         if target_name in bans:
             bans.pop(target_name, None)
             _save_bans(bans)
-            return {"reply": f"Đã gỡ ban cho @{target_name}."}
+            board_text = _build_ban_board_text(bans, heading=f"ĐÃ GỠ BAN @{target_name} — BẢNG BAN CÒN LẠI")
+            return {"reply": board_text}
         return {"reply": f"@{target_name} hiện không có trong danh sách ban."}
 
     return {"reply": f"Không nhận diện được lệnh '{cmd}'. Các lệnh hỗ trợ: /ogive, /banned, /unban, /banlist."}
