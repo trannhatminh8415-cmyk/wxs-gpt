@@ -1,519 +1,1605 @@
-<!-- WXS-GPT Header, Hero, 7 Cards, FAQ & Footer (Isolated Prefix: wxs-cs-) -->
-<div id="wxs-cs-root">
-  <!-- Thanh nav bo góc -->
-  <header class="wxs-cs-nav">
-    <div class="wxs-cs-nav-left">
-      <a href="#wxs-cs-features">Features</a>
-      <a href="#wxs-cs-faq">FAQ</a>
-    </div>
-
-    <a href="/" class="wxs-cs-brand">
-      <span class="wxs-cs-avatar-box">
-        <span class="wxs-cs-avatar-ring"></span>
-        <img src="/static/avatar.jpeg" alt="WXS-GPT Avatar" class="wxs-cs-avatar-img">
-      </span>
-      <span>WXS-GPT</span>
-    </a>
-
-    <div class="wxs-cs-nav-right">
-      <span class="wxs-cs-badge">
-        <span class="wxs-cs-dot"></span>
-        ONLINE
-      </span>
-      <a href="/app" class="wxs-cs-btn-sm">Open App</a>
-    </div>
-  </header>
-
-  <!-- Hero -->
-  <section class="wxs-cs-hero">
-    <div class="wxs-cs-pill">WXS-GPT • DARK GRID WORKSPACE</div>
-    <h1 class="wxs-cs-h1">AI tools for cybersecurity professionals</h1>
-    <p class="wxs-cs-sub">
-      Không gian làm việc tối / đỏ đồng bộ cho nghiên cứu kỹ thuật, kiểm tra mã nguồn, quản lý
-      phiên, xử lý tệp/âm thanh và thao tác lệnh nhanh.
-    </p>
-    <div class="wxs-cs-actions">
-      <a href="/app" class="wxs-cs-btn-primary">Vào khung chat (/app)</a>
-      <a href="#wxs-cs-features" class="wxs-cs-btn-ghost">Xem tính năng</a>
-    </div>
-  </section>
-
-  <!-- Lưới 7 thẻ tính năng -->
-  <section id="wxs-cs-features" class="wxs-cs-section">
-    <div class="wxs-cs-sec-top">
-      <h2>Tính năng chính</h2>
-      <p>7 thẻ tính năng bố trí theo lưới tối / đỏ với viền đỏ mờ.</p>
-    </div>
-
-    <div class="wxs-cs-grid">
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">🛡</div>
-        <h3>Privacy Focused</h3>
-        <p>Tách biệt từng cuộc trò chuyện và giữ bố cục gọn gàng khi làm việc.</p>
-      </article>
-
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">∞</div>
-        <h3>Technical Depth</h3>
-        <p>Phân tích lỗi, luồng hệ thống và giải pháp kỹ thuật rõ ràng, đi thẳng vào trọng tâm.</p>
-      </article>
-
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">&lt;/&gt;</div>
-        <h3>Secure Code Review</h3>
-        <p>Rà soát đoạn mã, lần nguyên nhân lỗi và tối ưu cách triển khai.</p>
-      </article>
-
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">⚡</div>
-        <h3>Lightning Fast</h3>
-        <p>Tương tác nhanh, chuyển mục mượt và nhẹ trên nền tối.</p>
-      </article>
-
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">⬆</div>
-        <h3>File &amp; Media</h3>
-        <p>Hỗ trợ liên kết, tệp tải lên và trình phát nhạc trực tiếp trong ứng dụng.</p>
-      </article>
-
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">&gt;_</div>
-        <h3>Command Workflow</h3>
-        <p>Thực thi lệnh trực tiếp để quản lý phiên và kiểm tra trạng thái nhanh.</p>
-      </article>
-
-      <article class="wxs-cs-card">
-        <div class="wxs-cs-icon">🎧</div>
-        <h3>24/7 Support</h3>
-        <p>Tông nền tối / đỏ dịu mắt, giữ độ tương phản ổn định khi làm việc lâu.</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- FAQ mở / đóng -->
-  <section id="wxs-cs-faq" class="wxs-cs-section">
-    <div class="wxs-cs-sec-top">
-      <h2>FAQ</h2>
-      <p>Bấm vào câu hỏi để mở hoặc đóng nội dung.</p>
-    </div>
-
-    <div class="wxs-cs-faq">
-      <div class="wxs-cs-faq-item open">
-        <button type="button" class="wxs-cs-faq-trigger" onclick="wxsCsToggleFaq(this)">
-          <span>Khối này có làm lệch khung trò chuyện bên dưới không?</span>
-          <span class="wxs-cs-faq-icon">−</span>
-        </button>
-        <div class="wxs-cs-faq-panel">
-          Không. Toàn bộ class dùng tiền tố <code>wxs-cs-</code> và không đặt reset chung cho các
-          thẻ bên ngoài <code>#wxs-cs-root</code>.
-        </div>
-      </div>
-
-      <div class="wxs-cs-faq-item">
-        <button type="button" class="wxs-cs-faq-trigger" onclick="wxsCsToggleFaq(this)">
-          <span>Avatar đã trỏ đúng file ảnh chưa?</span>
-          <span class="wxs-cs-faq-icon">+</span>
-        </button>
-        <div class="wxs-cs-faq-panel">
-          Đã trỏ về <code>/static/avatar.jpeg</code> kèm vòng tròn xoay quanh ảnh.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Chân trang -->
-  <footer class="wxs-cs-footer">
-    <div><strong>WXS-GPT</strong> • Dark Grid Interface</div>
-    <div class="wxs-cs-footer-nav">
-      <a href="#wxs-cs-features">Features</a>
-      <a href="#wxs-cs-faq">FAQ</a>
-      <a href="/app">Open App</a>
-    </div>
-  </footer>
-</div>
-
-<style>
-  @keyframes wxsCsSpin {
-    from {
-      transform: rotate(0deg);
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WXS-GPT // Dark AI System</title>
+  <style>
+    /* ==================== LANDING (PREFIX: wxs-cs-) ==================== */
+    @keyframes wxsCsSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    to {
-      transform: rotate(360deg);
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #070405;
+      color: #f4f4f6;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-  }
 
-  #wxs-cs-root {
-    width: 100%;
-    padding: 24px 20px 32px;
-    color: #f4f4f6;
-    background-color: #070405;
-    background-image:
-      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(220, 38, 38, 0.24), transparent 72%),
-      linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
-    background-size: 100% 100%, 44px 44px, 44px 44px;
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    line-height: 1.55;
-  }
-
-  #wxs-cs-root .wxs-cs-nav,
-  #wxs-cs-root .wxs-cs-hero,
-  #wxs-cs-root .wxs-cs-section,
-  #wxs-cs-root .wxs-cs-card,
-  #wxs-cs-root .wxs-cs-faq-item,
-  #wxs-cs-root .wxs-cs-footer {
-    box-sizing: border-box;
-  }
-
-  .wxs-cs-nav {
-    max-width: 1180px;
-    margin: 0 auto 44px;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, rgba(29, 10, 14, 0.95), rgba(14, 6, 8, 0.97));
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
-  }
-
-  .wxs-cs-nav-left,
-  .wxs-cs-nav-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .wxs-cs-nav a {
-    color: #d4d4d8;
-    text-decoration: none;
-    font-size: 13.5px;
-    font-weight: 500;
-  }
-
-  .wxs-cs-nav a:hover {
-    color: #ffffff;
-  }
-
-  .wxs-cs-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: #ffffff;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-  }
-
-  .wxs-cs-avatar-box {
-    position: relative;
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .wxs-cs-avatar-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 2px dashed rgba(248, 113, 113, 0.85);
-    border-top-color: #ef4444;
-    animation: wxsCsSpin 5s linear infinite;
-  }
-
-  .wxs-cs-avatar-img {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    object-fit: cover;
-    position: relative;
-    z-index: 1;
-  }
-
-  .wxs-cs-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #fca5a5;
-    background: rgba(220, 38, 38, 0.14);
-    border: 1px solid rgba(248, 113, 113, 0.28);
-  }
-
-  .wxs-cs-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #ef4444;
-    box-shadow: 0 0 8px #ef4444;
-  }
-
-  .wxs-cs-btn-sm {
-    padding: 8px 14px;
-    border-radius: 9px;
-    background: #dc2626;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .wxs-cs-btn-sm:hover {
-    background: #ef4444;
-  }
-
-  .wxs-cs-hero {
-    max-width: 880px;
-    margin: 0 auto 56px;
-    text-align: center;
-  }
-
-  .wxs-cs-pill {
-    display: inline-block;
-    margin-bottom: 14px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    color: #fca5a5;
-    background: rgba(220, 38, 38, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.28);
-  }
-
-  .wxs-cs-h1 {
-    margin: 0 0 14px;
-    font-size: clamp(30px, 4.6vw, 48px);
-    line-height: 1.15;
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  .wxs-cs-sub {
-    max-width: 700px;
-    margin: 0 auto 24px;
-    font-size: 15px;
-    color: #a1a1aa;
-  }
-
-  .wxs-cs-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .wxs-cs-btn-primary {
-    padding: 11px 20px;
-    border-radius: 10px;
-    background: #dc2626;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    border: 1px solid rgba(248, 113, 113, 0.45);
-  }
-
-  .wxs-cs-btn-primary:hover {
-    background: #ef4444;
-  }
-
-  .wxs-cs-btn-ghost {
-    padding: 11px 20px;
-    border-radius: 10px;
-    background: rgba(24, 9, 12, 0.86);
-    color: #f4f4f6;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    border: 1px solid rgba(239, 68, 68, 0.28);
-  }
-
-  .wxs-cs-btn-ghost:hover {
-    border-color: rgba(248, 113, 113, 0.6);
-  }
-
-  .wxs-cs-section {
-    max-width: 1180px;
-    margin: 0 auto 56px;
-  }
-
-  .wxs-cs-sec-top {
-    max-width: 680px;
-    margin: 0 auto 26px;
-    text-align: center;
-  }
-
-  .wxs-cs-sec-top h2 {
-    margin: 0 0 8px;
-    font-size: clamp(24px, 3vw, 32px);
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  .wxs-cs-sec-top p {
-    margin: 0;
-    font-size: 14px;
-    color: #a1a1aa;
-  }
-
-  .wxs-cs-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .wxs-cs-card {
-    padding: 20px;
-    border-radius: 16px;
-    background: linear-gradient(165deg, rgba(35, 11, 16, 0.92) 0%, rgba(13, 5, 7, 0.96) 100%);
-    border: 1px solid rgba(239, 68, 68, 0.22);
-  }
-
-  .wxs-cs-icon {
-    width: 36px;
-    height: 36px;
-    margin-bottom: 14px;
-    border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    font-weight: 700;
-    color: #f87171;
-    background: rgba(220, 38, 38, 0.15);
-    border: 1px solid rgba(248, 113, 113, 0.28);
-  }
-
-  .wxs-cs-card h3 {
-    margin: 0 0 8px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #f4f4f6;
-  }
-
-  .wxs-cs-card p {
-    margin: 0;
-    font-size: 13.5px;
-    color: #a1a1aa;
-  }
-
-  .wxs-cs-faq {
-    max-width: 860px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .wxs-cs-faq-item {
-    border-radius: 14px;
-    background: rgba(21, 8, 11, 0.92);
-    border: 1px solid rgba(239, 68, 68, 0.22);
-    overflow: hidden;
-  }
-
-  .wxs-cs-faq-trigger {
-    width: 100%;
-    padding: 15px 18px;
-    background: transparent;
-    border: none;
-    color: #f4f4f6;
-    font-size: 14.5px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .wxs-cs-faq-icon {
-    color: #f87171;
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .wxs-cs-faq-panel {
-    display: none;
-    padding: 0 18px 15px;
-    font-size: 13.5px;
-    color: #a1a1aa;
-  }
-
-  .wxs-cs-faq-item.open .wxs-cs-faq-panel {
-    display: block;
-  }
-
-  .wxs-cs-footer {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding-top: 18px;
-    border-top: 1px solid rgba(239, 68, 68, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    color: #a1a1aa;
-  }
-
-  .wxs-cs-footer strong {
-    color: #ffffff;
-  }
-
-  .wxs-cs-footer-nav {
-    display: flex;
-    gap: 16px;
-  }
-
-  .wxs-cs-footer-nav a {
-    color: #d4d4d8;
-    text-decoration: none;
-  }
-
-  .wxs-cs-footer-nav a:hover {
-    color: #ffffff;
-  }
-
-  @media (max-width: 1080px) {
-    .wxs-cs-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    #wxs-cs-root {
+      width: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      padding: 24px 20px 32px;
+      color: #f4f4f6;
+      background-color: #070405;
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(220, 38, 38, 0.24), transparent 72%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      line-height: 1.55;
     }
-  }
 
-  @media (max-width: 720px) {
+    #wxs-cs-root.hidden {
+      display: none;
+    }
+
+    #wxs-cs-root .wxs-cs-nav,
+    #wxs-cs-root .wxs-cs-hero,
+    #wxs-cs-root .wxs-cs-section,
+    #wxs-cs-root .wxs-cs-card,
+    #wxs-cs-root .wxs-cs-faq-item,
+    #wxs-cs-root .wxs-cs-footer {
+      box-sizing: border-box;
+    }
+
     .wxs-cs-nav {
+      max-width: 1180px;
+      margin: 0 auto 44px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(29, 10, 14, 0.95), rgba(14, 6, 8, 0.97));
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .wxs-cs-nav-left,
+    .wxs-cs-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .wxs-cs-nav a {
+      color: #d4d4d8;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .wxs-cs-nav a:hover {
+      color: #ffffff;
+    }
+
+    .wxs-cs-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .wxs-cs-avatar-box {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wxs-cs-avatar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(248, 113, 113, 0.85);
+      border-top-color: #ef4444;
+      animation: wxsCsSpin 5s linear infinite;
+    }
+
+    .wxs-cs-avatar-img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wxs-cs-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+
+    .wxs-cs-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    .wxs-cs-btn-sm {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: #dc2626;
+      color: #ffffff !important;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wxs-cs-btn-sm:hover {
+      background: #ef4444;
+    }
+
+    .wxs-cs-hero {
+      max-width: 880px;
+      margin: 0 auto 56px;
+      text-align: center;
+    }
+
+    .wxs-cs-pill {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
+    .wxs-cs-h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.6vw, 48px);
+      line-height: 1.15;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .wxs-cs-sub {
+      max-width: 700px;
+      margin: 0 auto 24px;
+      font-size: 15px;
+      color: #a1a1aa;
+    }
+
+    .wxs-cs-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wxs-cs-btn-primary {
+      padding: 11px 20px;
+      border-radius: 10px;
+      background: #dc2626;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      cursor: pointer;
+    }
+
+    .wxs-cs-btn-primary:hover {
+      background: #ef4444;
+    }
+
+    .wxs-cs-btn-ghost {
+      padding: 11px 20px;
+      border-radius: 10px;
+      background: rgba(24, 9, 12, 0.86);
+      color: #f4f4f6;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
+    .wxs-cs-btn-ghost:hover {
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    .wxs-cs-section {
+      max-width: 1180px;
+      margin: 0 auto 56px;
+    }
+
+    .wxs-cs-sec-top {
+      max-width: 680px;
+      margin: 0 auto 26px;
+      text-align: center;
+    }
+
+    .wxs-cs-sec-top h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .wxs-cs-sec-top p {
+      margin: 0;
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+
+    .wxs-cs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .wxs-cs-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: linear-gradient(165deg, rgba(35, 11, 16, 0.92) 0%, rgba(13, 5, 7, 0.96) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+    }
+
+    .wxs-cs-icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f87171;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+
+    .wxs-cs-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f4f4f6;
+    }
+
+    .wxs-cs-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #a1a1aa;
+    }
+
+    .wxs-cs-faq {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wxs-cs-faq-item {
+      border-radius: 14px;
+      background: rgba(21, 8, 11, 0.92);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      overflow: hidden;
+    }
+
+    .wxs-cs-faq-trigger {
+      width: 100%;
+      padding: 15px 18px;
+      background: transparent;
+      border: none;
+      color: #f4f4f6;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .wxs-cs-faq-icon {
+      color: #f87171;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .wxs-cs-faq-panel {
+      display: none;
+      padding: 0 18px 15px;
+      font-size: 13.5px;
+      color: #a1a1aa;
+    }
+
+    .wxs-cs-faq-item.open .wxs-cs-faq-panel {
+      display: block;
+    }
+
+    .wxs-cs-footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-top: 18px;
+      border-top: 1px solid rgba(239, 68, 68, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #a1a1aa;
+    }
+
+    .wxs-cs-footer strong {
+      color: #ffffff;
+    }
+
+    .wxs-cs-footer-nav {
+      display: flex;
+      gap: 16px;
+    }
+
+    .wxs-cs-footer-nav a {
+      color: #d4d4d8;
+      text-decoration: none;
+    }
+
+    .wxs-cs-footer-nav a:hover {
+      color: #ffffff;
+    }
+
+    @media (max-width: 1080px) {
+      .wxs-cs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .wxs-cs-nav { flex-direction: column; gap: 10px; padding: 14px 16px; }
+      .wxs-cs-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ==================== CHAT WORKSPACE (PREFIX: wxs-app-) ==================== */
+    #wxs-chat-root {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: #070203;
+      color: #fdf2f4;
+      font-family: "Courier New", Consolas, "Lucida Console", monospace;
+      font-size: 13px;
+    }
+
+    #wxs-chat-root.active {
+      display: flex;
+    }
+
+    #wxs-chat-root * {
+      box-sizing: border-box;
+      font-family: "Courier New", Consolas, "Lucida Console", monospace;
+    }
+
+    .wxs-app-sidebar {
+      width: 270px;
+      min-width: 225px;
+      background: #120508;
+      border-right: 1px solid #490e19;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .wxs-app-side-top {
+      display: flex;
       flex-direction: column;
       gap: 10px;
-      padding: 14px 16px;
+      min-height: 0;
+      flex: 1;
     }
 
-    .wxs-cs-grid {
-      grid-template-columns: 1fr;
+    .wxs-app-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-  }
-</style>
 
-<script>
-  function wxsCsToggleFaq(btn) {
-    var item = btn.closest(".wxs-cs-faq-item");
-    if (!item) return;
-    item.classList.toggle("open");
-    var icon = btn.querySelector(".wxs-cs-faq-icon");
-    if (icon) {
-      icon.textContent = item.classList.contains("open") ? "−" : "+";
+    .wxs-app-brand {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-  }
-</script>
+
+    .wxs-app-new-btn {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid #e11d48;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wxs-app-hist-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #c2959e;
+      margin-top: 4px;
+    }
+
+    .wxs-app-hist-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wxs-app-hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: #1a070b;
+      border: 1px solid transparent;
+      color: #fdf2f4;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .wxs-app-hist-item:hover {
+      background: #240a10;
+      border-color: #490e19;
+    }
+
+    .wxs-app-hist-item.active {
+      background: #280a11;
+      border-color: #e11d48;
+    }
+
+    .wxs-app-hist-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wxs-app-del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid #490e19;
+      background: #2b0910;
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wxs-app-del-btn:hover {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .wxs-app-user-card {
+      background: #1a070b;
+      border: 1px solid #490e19;
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wxs-app-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wxs-app-badge {
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+
+    .wxs-app-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    .wxs-app-topbar {
+      background: #120508;
+      border-bottom: 1px solid #490e19;
+      padding: 10px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wxs-app-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wxs-app-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wxs-app-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #0f2918;
+      border: 1px solid #1e783f;
+      color: #6ee79c;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .wxs-app-pill.offline {
+      background: #2e0b12;
+      border-color: #9f1239;
+      color: #fda4af;
+    }
+
+    .wxs-app-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #e11d48;
+      animation: wxsCsSpin 5s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .wxs-app-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wxs-app-music {
+      background: #1a070b;
+      border: 1px solid #490e19;
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wxs-app-music.collapsed {
+      display: none;
+    }
+
+    .wxs-app-music-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wxs-app-music-select {
+      flex: 1 1 200px;
+      min-width: 150px;
+    }
+
+    .wxs-app-music-status {
+      font-size: 11px;
+      color: #c2959e;
+      min-height: 14px;
+    }
+
+    .wxs-app-music-status.err {
+      color: #fda4af;
+    }
+
+    .wxs-app-btn {
+      background: #240a10;
+      color: #fdf2f4;
+      border: 1px solid #490e19;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wxs-app-btn:hover {
+      background: #330c15;
+      border-color: #e11d48;
+    }
+
+    .wxs-app-btn.primary,
+    .wxs-app-btn.active {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #ffffff;
+    }
+
+    #wxs-chat-root select,
+    #wxs-chat-root input[type="text"],
+    #wxs-chat-root input[type="password"] {
+      background: #21090e;
+      color: #fdf2f4;
+      border: 1px solid #490e19;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    #wxs-chat-root input[type="range"] {
+      accent-color: #e11d48;
+      width: 90px;
+    }
+
+    .wxs-app-chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wxs-app-msg {
+      max-width: 840px;
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .wxs-app-msg.user {
+      align-self: flex-end;
+      background: #3a0b15;
+      border: 1px solid #e11d48;
+      color: #fff5f7;
+    }
+
+    .wxs-app-msg.assistant {
+      align-self: flex-start;
+      background: #1a070b;
+      border: 1px solid #490e19;
+      color: #fdf2f4;
+    }
+
+    .wxs-app-composer {
+      background: #120508;
+      border-top: 1px solid #490e19;
+      padding: 12px 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .wxs-app-input {
+      flex: 1;
+      min-height: 46px;
+      max-height: 160px;
+      resize: none;
+      background: #21090e;
+      color: #fdf2f4;
+      border: 1px solid #490e19;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .wxs-app-input:focus {
+      border-color: #e11d48;
+    }
+
+    .wxs-app-send {
+      width: 48px;
+      height: 46px;
+      border-radius: 9px;
+      border: 1px solid #fb7185;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wxs-app-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 3, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 16px;
+    }
+
+    .wxs-app-modal-bg.open {
+      display: flex;
+    }
+
+    .wxs-app-modal {
+      width: 430px;
+      max-width: 100%;
+      background: #120508;
+      border: 1px solid #e11d48;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #fdf2f4;
+      font-family: "Courier New", Consolas, monospace;
+    }
+
+    .wxs-app-modal-err {
+      font-size: 11px;
+      color: #fda4af;
+      background: #2e0b12;
+      border: 1px solid #9f1239;
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: none;
+    }
+
+    .wxs-app-modal-err.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== LANDING VIEW ==================== -->
+  <div id="wxs-cs-root">
+    <header class="wxs-cs-nav">
+      <div class="wxs-cs-nav-left">
+        <a href="#wxs-cs-features">Features</a>
+        <a href="#wxs-cs-faq">FAQ</a>
+      </div>
+
+      <a href="/" class="wxs-cs-brand" data-go-landing>
+        <span class="wxs-cs-avatar-box">
+          <span class="wxs-cs-avatar-ring"></span>
+          <img src="/static/avatar.jpeg" alt="WXS-GPT Avatar" class="wxs-cs-avatar-img">
+        </span>
+        <span>WXS-GPT</span>
+      </a>
+
+      <div class="wxs-cs-nav-right">
+        <span class="wxs-cs-badge">
+          <span class="wxs-cs-dot"></span>
+          <span id="wxsCsStatusText">ONLINE</span>
+        </span>
+        <a href="/app" class="wxs-cs-btn-sm" data-open-chat>Open App</a>
+      </div>
+    </header>
+
+    <section class="wxs-cs-hero">
+      <div class="wxs-cs-pill">WXS-GPT • DARK GRID WORKSPACE</div>
+      <h1 class="wxs-cs-h1">AI tools for cybersecurity professionals</h1>
+      <p class="wxs-cs-sub">
+        Không gian làm việc tối / đỏ đồng bộ cho nghiên cứu kỹ thuật, kiểm tra mã nguồn, quản lý
+        phiên, xử lý tệp/âm thanh và thao tác lệnh nhanh.
+      </p>
+      <div class="wxs-cs-actions">
+        <a href="/app" class="wxs-cs-btn-primary" data-open-chat>Vào khung chat (/app)</a>
+        <a href="#wxs-cs-features" class="wxs-cs-btn-ghost">Xem tính năng</a>
+      </div>
+    </section>
+
+    <section id="wxs-cs-features" class="wxs-cs-section">
+      <div class="wxs-cs-sec-top">
+        <h2>Tính năng chính</h2>
+        <p>7 thẻ tính năng bố trí theo lưới tối / đỏ với viền đỏ mờ.</p>
+      </div>
+
+      <div class="wxs-cs-grid">
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">🛡</div>
+          <h3>Privacy Focused</h3>
+          <p>Tách biệt từng cuộc trò chuyện và giữ bố cục gọn gàng khi làm việc.</p>
+        </article>
+
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">∞</div>
+          <h3>Technical Depth</h3>
+          <p>Phân tích lỗi, luồng hệ thống và giải pháp kỹ thuật rõ ràng, đi thẳng vào trọng tâm.</p>
+        </article>
+
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">&lt;/&gt;</div>
+          <h3>Secure Code Review</h3>
+          <p>Rà soát đoạn mã, lần nguyên nhân lỗi và tối ưu cách triển khai.</p>
+        </article>
+
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">⚡</div>
+          <h3>Lightning Fast</h3>
+          <p>Tương tác nhanh, chuyển mục mượt và nhẹ trên nền tối.</p>
+        </article>
+
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">⬆</div>
+          <h3>File &amp; Media</h3>
+          <p>Hỗ trợ liên kết, tệp tải lên và trình phát nhạc trực tiếp trong ứng dụng.</p>
+        </article>
+
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">&gt;_</div>
+          <h3>Command Workflow</h3>
+          <p>Thực thi lệnh trực tiếp để quản lý phiên và kiểm tra trạng thái nhanh.</p>
+        </article>
+
+        <article class="wxs-cs-card">
+          <div class="wxs-cs-icon">🎧</div>
+          <h3>24/7 Support</h3>
+          <p>Tông nền tối / đỏ dịu mắt, giữ độ tương phản ổn định khi làm việc lâu.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="wxs-cs-faq" class="wxs-cs-section">
+      <div class="wxs-cs-sec-top">
+        <h2>FAQ</h2>
+        <p>Bấm vào câu hỏi để mở hoặc đóng nội dung.</p>
+      </div>
+
+      <div class="wxs-cs-faq">
+        <div class="wxs-cs-faq-item open">
+          <button type="button" class="wxs-cs-faq-trigger" onclick="wxsCsToggleFaq(this)">
+            <span>Khối này có làm lệch khung trò chuyện bên dưới không?</span>
+            <span class="wxs-cs-faq-icon">−</span>
+          </button>
+          <div class="wxs-cs-faq-panel">
+            Không. Toàn bộ class dùng tiền tố <code>wxs-cs-</code> và chuyển mượt sang khung chat khi bấm vào.
+          </div>
+        </div>
+
+        <div class="wxs-cs-faq-item">
+          <button type="button" class="wxs-cs-faq-trigger" onclick="wxsCsToggleFaq(this)">
+            <span>Avatar đã trỏ đúng file ảnh chưa?</span>
+            <span class="wxs-cs-faq-icon">+</span>
+          </button>
+          <div class="wxs-cs-faq-panel">
+            Đã trỏ về <code>/static/avatar.jpeg</code> kèm vòng tròn xoay quanh ảnh.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="wxs-cs-footer">
+      <div><strong>WXS-GPT</strong> • Dark Grid Interface</div>
+      <div class="wxs-cs-footer-nav">
+        <a href="#wxs-cs-features">Features</a>
+        <a href="#wxs-cs-faq">FAQ</a>
+        <a href="/app" data-open-chat>Open App</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== CHAT VIEW ==================== -->
+  <div id="wxs-chat-root">
+    <aside class="wxs-app-sidebar">
+      <div class="wxs-app-side-top">
+        <div class="wxs-app-brand-row">
+          <div class="wxs-app-brand">
+            <span style="color:#e11d48">✦</span>
+            <span>WXS-GPT</span>
+          </div>
+          <button type="button" class="wxs-app-btn" id="backLandingBtn" title="Về trang giới thiệu">Home</button>
+        </div>
+
+        <button type="button" class="wxs-app-new-btn" id="newChatBtn">+ Cuộc trò chuyện mới</button>
+
+        <div class="wxs-app-hist-label">Lịch sử trò chuyện</div>
+        <div class="wxs-app-hist-list" id="historyList"></div>
+      </div>
+
+      <div class="wxs-app-user-card">
+        <div class="wxs-app-user-row">
+          <strong id="userLabel">chưa đăng nhập</strong>
+          <span class="wxs-app-badge" id="roleBadge">GUEST</span>
+        </div>
+        <div style="font-size:12px;color:#c2959e;">
+          Credits: <strong id="creditsValue" style="color:#fdf2f4">0</strong>
+        </div>
+        <button type="button" class="wxs-app-btn" id="openLoginBtn">Đổi tài khoản</button>
+      </div>
+    </aside>
+
+    <main class="wxs-app-main">
+      <header class="wxs-app-topbar">
+        <div class="wxs-app-top-row">
+          <div class="wxs-app-controls">
+            <span class="wxs-app-pill" id="statusPill">● ONLINE</span>
+            <select id="modelSelect"></select>
+            <button type="button" class="wxs-app-btn" id="syncModelsBtn">Sync</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:12px;color:#c2959e;">Made by n.minhx</span>
+            <div class="wxs-app-avatar">
+              <img id="avatarImg" src="/static/avatar.jpeg" alt="Avatar" />
+            </div>
+          </div>
+        </div>
+
+        <div class="wxs-app-music" id="musicDeck">
+          <audio id="wxsAudio" preload="metadata"></audio>
+          <input type="file" id="wxsFilePicker" accept=".mp3,.wav,.ogg,.m4a,.flac,.aac" hidden />
+          <div class="wxs-app-music-line">
+            <select id="wxsTrackSelect" class="wxs-app-music-select"></select>
+            <button type="button" class="wxs-app-btn" id="wxsPlayBtn">▶ Play</button>
+            <button type="button" class="wxs-app-btn" id="wxsLoopBtn">↻ Loop</button>
+            <input type="range" id="wxsVolume" min="0" max="1" step="0.01" value="0.7" />
+            <button type="button" class="wxs-app-btn primary" id="wxsPickFileBtn">+ Chọn file nhạc</button>
+            <button type="button" class="wxs-app-btn" id="wxsScanBtn">Quét thư mục</button>
+            <button type="button" class="wxs-app-btn" id="wxsDeleteBtn">Delete</button>
+          </div>
+          <div class="wxs-app-music-status" id="musicStatus"></div>
+        </div>
+      </header>
+
+      <section class="wxs-app-chat-area" id="chatArea"></section>
+
+      <form class="wxs-app-composer" id="chatForm">
+        <textarea
+          id="promptInput"
+          class="wxs-app-input"
+          rows="1"
+          placeholder="Nhập tin nhắn, /ogive, /banlist, /unban hoặc /banned @user 7 days lý do..."
+        ></textarea>
+        <button type="submit" class="wxs-app-send" id="sendBtn">↑</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- LOGIN / REGISTER MODAL -->
+  <div class="wxs-app-modal-bg" id="loginModal">
+    <div class="wxs-app-modal">
+      <div style="font-size:15px;font-weight:700;">Tài khoản WXS-GPT</div>
+      <div style="font-size:11px;color:#c2959e;">
+        Chưa có tài khoản bấm <strong>Đăng kí</strong> (nhận 500 credits). Đã có bấm <strong>Đăng nhập</strong>.
+      </div>
+      <div class="wxs-app-modal-err" id="loginError"></div>
+      <input type="text" id="loginUsername" placeholder="Tên người dùng..." autocomplete="off" />
+      <input type="password" id="loginPassword" placeholder="Mật khẩu tài khoản..." autocomplete="new-password" />
+      <input type="password" id="loginSecret" placeholder="CODE SECRET (chỉ dùng cho ADMIN)..." autocomplete="new-password" />
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;">
+        <button type="button" class="wxs-app-btn" id="closeLoginBtn">Hủy</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="wxs-app-btn" id="registerBtn">Đăng kí</button>
+          <button type="button" class="wxs-app-btn primary" id="submitLoginBtn">Đăng nhập</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function wxsCsToggleFaq(btn) {
+      var item = btn.closest(".wxs-cs-faq-item");
+      if (!item) return;
+      item.classList.toggle("open");
+      var icon = btn.querySelector(".wxs-cs-faq-icon");
+      if (icon) {
+        icon.textContent = item.classList.contains("open") ? "−" : "+";
+      }
+    }
+
+    (() => {
+      const USER_STORAGE_KEY = "wxs_gpt_session_user_v1";
+      let savedSession = null;
+      try {
+        savedSession = JSON.parse(sessionStorage.getItem(USER_STORAGE_KEY) || "null");
+      } catch (_) {}
+
+      const state = {
+        user: savedSession && savedSession.username
+          ? savedSession
+          : { username: "", role: "guest", credits: 0 },
+        convId: "conv-" + Date.now(),
+        messages: [],
+        busy: false,
+      };
+
+      const landingRoot = document.getElementById("wxs-cs-root");
+      const chatRoot = document.getElementById("wxs-chat-root");
+      const backLandingBtn = document.getElementById("backLandingBtn");
+
+      const chatArea = document.getElementById("chatArea");
+      const chatForm = document.getElementById("chatForm");
+      const promptInput = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const historyList = document.getElementById("historyList");
+      const newChatBtn = document.getElementById("newChatBtn");
+
+      const modelSelect = document.getElementById("modelSelect");
+      const syncModelsBtn = document.getElementById("syncModelsBtn");
+      const statusPill = document.getElementById("statusPill");
+      const landingStatusText = document.getElementById("wxsCsStatusText");
+
+      const userLabel = document.getElementById("userLabel");
+      const roleBadge = document.getElementById("roleBadge");
+      const creditsValue = document.getElementById("creditsValue");
+
+      const loginModal = document.getElementById("loginModal");
+      const loginError = document.getElementById("loginError");
+      const openLoginBtn = document.getElementById("openLoginBtn");
+      const closeLoginBtn = document.getElementById("closeLoginBtn");
+      const registerBtn = document.getElementById("registerBtn");
+      const submitLoginBtn = document.getElementById("submitLoginBtn");
+      const loginUsername = document.getElementById("loginUsername");
+      const loginPassword = document.getElementById("loginPassword");
+      const loginSecret = document.getElementById("loginSecret");
+
+      const audio = document.getElementById("wxsAudio");
+      const filePicker = document.getElementById("wxsFilePicker");
+      const trackSelect = document.getElementById("wxsTrackSelect");
+      const playBtn = document.getElementById("wxsPlayBtn");
+      const loopBtn = document.getElementById("wxsLoopBtn");
+      const volumeSlider = document.getElementById("wxsVolume");
+      const pickFileBtn = document.getElementById("wxsPickFileBtn");
+      const scanBtn = document.getElementById("wxsScanBtn");
+      const deleteTrackBtn = document.getElementById("wxsDeleteBtn");
+      const musicStatus = document.getElementById("musicStatus");
+
+      function showChatWorkspace(pushUrl = true) {
+        landingRoot.classList.add("hidden");
+        chatRoot.classList.add("active");
+        if (pushUrl && window.location.pathname !== "/app") {
+          try { window.history.pushState({}, "", "/app"); } catch (_) {}
+        }
+        if (!state.user || !state.user.username) {
+          loginModal.classList.add("open");
+          loginUsername.focus();
+        } else {
+          promptInput.focus();
+        }
+      }
+
+      function showLandingWorkspace(pushUrl = true) {
+        chatRoot.classList.remove("active");
+        landingRoot.classList.remove("hidden");
+        loginModal.classList.remove("open");
+        if (pushUrl && window.location.pathname !== "/") {
+          try { window.history.pushState({}, "", "/"); } catch (_) {}
+        }
+      }
+
+      document.querySelectorAll("[data-open-chat]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          showChatWorkspace(true);
+        });
+      });
+
+      document.querySelectorAll("[data-go-landing]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          showLandingWorkspace(true);
+        });
+      });
+
+      backLandingBtn.addEventListener("click", () => showLandingWorkspace(true));
+
+      window.addEventListener("popstate", () => {
+        if (window.location.pathname === "/app") {
+          showChatWorkspace(false);
+        } else {
+          showLandingWorkspace(false);
+        }
+      });
+
+      function persistUserSession(userObj) {
+        try {
+          if (userObj && userObj.username) {
+            sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userObj));
+          } else {
+            sessionStorage.removeItem(USER_STORAGE_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function renderUser() {
+        if (!state.user || !state.user.username) {
+          userLabel.textContent = "chưa đăng nhập";
+          roleBadge.textContent = "GUEST";
+          creditsValue.textContent = "0";
+          return;
+        }
+        userLabel.textContent = state.user.username;
+        roleBadge.textContent = String(state.user.role || "user").toUpperCase();
+        creditsValue.textContent = state.user.credits ?? 0;
+      }
+
+      function setLoginError(msg) {
+        if (!msg) {
+          loginError.textContent = "";
+          loginError.classList.remove("visible");
+          return;
+        }
+        loginError.textContent = msg;
+        loginError.classList.add("visible");
+      }
+
+      function ensureLoggedIn() {
+        if (!state.user || !state.user.username) {
+          setLoginError("");
+          loginModal.classList.add("open");
+          loginUsername.focus();
+          return false;
+        }
+        return true;
+      }
+
+      function createBubble(role, text) {
+        const el = document.createElement("div");
+        el.className = `wxs-app-msg ${role}`;
+        el.textContent = text;
+        chatArea.appendChild(el);
+        chatArea.scrollTop = chatArea.scrollHeight;
+        return el;
+      }
+
+      function renderConversation() {
+        chatArea.innerHTML = "";
+        for (const msg of state.messages) {
+          createBubble(msg.role, msg.content);
+        }
+      }
+
+      async function deleteConversationItem(convId) {
+        try {
+          const res = await fetch(`/api/conversations/${encodeURIComponent(convId)}`, { method: "DELETE" });
+          if (!res.ok) return;
+          if (state.convId === convId) {
+            state.convId = "conv-" + Date.now();
+            state.messages = [];
+            renderConversation();
+          }
+          await fetchHistory();
+        } catch (_) {}
+      }
+
+      async function fetchHistory() {
+        if (!state.user || !state.user.username) {
+          historyList.innerHTML = "";
+          return;
+        }
+        try {
+          const res = await fetch(`/api/conversations?username=${encodeURIComponent(state.user.username)}`);
+          if (!res.ok) return;
+          const items = await res.json();
+          historyList.innerHTML = "";
+          for (const item of items) {
+            const row = document.createElement("div");
+            row.className = "wxs-app-hist-item" + (item.id === state.convId ? " active" : "");
+
+            const titleSpan = document.createElement("span");
+            titleSpan.className = "wxs-app-hist-title";
+            titleSpan.textContent = item.title || "Cuộc trò chuyện mới";
+            titleSpan.addEventListener("click", () => {
+              state.convId = item.id;
+              state.messages = Array.isArray(item.messages) ? item.messages : [];
+              renderConversation();
+              fetchHistory();
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "wxs-app-del-btn";
+            delBtn.textContent = "×";
+            delBtn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              await deleteConversationItem(item.id);
+            });
+
+            row.appendChild(titleSpan);
+            row.appendChild(delBtn);
+            historyList.appendChild(row);
+          }
+        } catch (_) {}
+      }
+
+      async function saveCurrentConversation() {
+        if (!state.messages.length || !state.user || !state.user.username) return;
+        const firstUser = state.messages.find((m) => m.role === "user")?.content || "Cuộc trò chuyện mới";
+        try {
+          await fetch("/api/conversations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: state.convId,
+              username: state.user.username,
+              title: firstUser.slice(0, 60),
+              messages: state.messages,
+            }),
+          });
+          await fetchHistory();
+        } catch (_) {}
+      }
+
+      async function refreshUserCredits() {
+        if (!state.user || !state.user.username) return;
+        try {
+          const res = await fetch(`/api/user/${encodeURIComponent(state.user.username)}`);
+          if (res.ok) {
+            state.user = await res.json();
+            persistUserSession(state.user);
+            renderUser();
+          }
+        } catch (_) {}
+      }
+
+      async function syncModels() {
+        try {
+          const res = await fetch("/api/models");
+          const data = await res.json();
+          const online = Boolean(data.online);
+          statusPill.textContent = online ? "● ONLINE" : "● OFFLINE";
+          statusPill.classList.toggle("offline", !online);
+          if (landingStatusText) landingStatusText.textContent = online ? "ONLINE" : "OFFLINE";
+
+          const prev = modelSelect.value;
+          modelSelect.innerHTML = "";
+          for (const m of data.models || []) {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.textContent = m;
+            modelSelect.appendChild(opt);
+          }
+          if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
+            modelSelect.value = prev;
+          } else if (data.default) {
+            modelSelect.value = data.default;
+          }
+        } catch (_) {
+          statusPill.textContent = "● OFFLINE";
+          statusPill.classList.add("offline");
+          if (landingStatusText) landingStatusText.textContent = "OFFLINE";
+        }
+      }
+
+      syncModelsBtn.addEventListener("click", syncModels);
+
+      newChatBtn.addEventListener("click", () => {
+        if (!ensureLoggedIn()) return;
+        state.convId = "conv-" + Date.now();
+        state.messages = [];
+        renderConversation();
+        fetchHistory();
+      });
+
+      promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!ensureLoggedIn() || state.busy) return;
+        const text = promptInput.value.trim();
+        if (!text) return;
+        promptInput.value = "";
+        state.busy = true;
+        sendBtn.disabled = true;
+
+        state.messages.push({ role: "user", content: text });
+        createBubble("user", text);
+        const botBubble = createBubble("assistant", "...");
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: state.user.username,
+              model: modelSelect.value,
+              messages: state.messages,
+            }),
+          });
+
+          const ct = res.headers.get("content-type") || "";
+          if (ct.includes("application/json")) {
+            const data = await res.json();
+            const reply = data.reply || (typeof data.detail === "string" ? data.detail : data.detail?.message) || "Không có phản hồi.";
+            botBubble.textContent = reply;
+            if (typeof data.credits === "number") {
+              state.user.credits = data.credits;
+              persistUserSession(state.user);
+              renderUser();
+            }
+            state.messages.push({ role: "assistant", content: reply });
+            await saveCurrentConversation();
+            return;
+          }
+
+          if (!res.ok || !res.body) {
+            botBubble.textContent = (await res.text()) || `Lỗi HTTP ${res.status}`;
+            return;
+          }
+
+          botBubble.textContent = "";
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let fullReply = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            fullReply += decoder.decode(value, { stream: true });
+            botBubble.textContent = fullReply;
+            chatArea.scrollTop = chatArea.scrollHeight;
+          }
+
+          state.messages.push({ role: "assistant", content: fullReply });
+          await refreshUserCredits();
+          await saveCurrentConversation();
+        } catch (err) {
+          botBubble.textContent = `Lỗi kết nối tới server: ${err.message || err}`;
+        } finally {
+          state.busy = false;
+          sendBtn.disabled = false;
+        }
+      });
+
+      openLoginBtn.addEventListener("click", () => {
+        setLoginError("");
+        loginModal.classList.add("open");
+        loginUsername.focus();
+      });
+
+      closeLoginBtn.addEventListener("click", () => {
+        if (!state.user || !state.user.username) return;
+        loginModal.classList.remove("open");
+      });
+
+      async function handleAuthSubmit(endpoint) {
+        const uname = loginUsername.value.trim();
+        const pw = loginPassword.value.trim();
+        const secret = loginSecret.value.trim();
+        if (!uname) {
+          setLoginError("Vui lòng nhập tên người dùng!");
+          return;
+        }
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: uname,
+            password: pw || null,
+            code_secret: secret || null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const errMsg = typeof data.detail === "string"
+            ? data.detail
+            : (data.detail?.message || "Thao tác không thành công!");
+          setLoginError(errMsg);
+          return;
+        }
+
+        setLoginError("");
+        state.user = data.user;
+        persistUserSession(state.user);
+        state.convId = "conv-" + Date.now();
+        state.messages = [];
+        renderUser();
+        renderConversation();
+        await fetchHistory();
+        loginModal.classList.remove("open");
+        promptInput.focus();
+      }
+
+      registerBtn.addEventListener("click", () => handleAuthSubmit("/api/register"));
+      submitLoginBtn.addEventListener("click", () => handleAuthSubmit("/api/login"));
+
+      /* ==================== AUDIO PLAYER ==================== */
+      audio.volume = Number(volumeSlider.value);
+
+      function setMusicStatus(msg, isError = false) {
+        musicStatus.textContent = msg || "";
+        musicStatus.classList.toggle("err", Boolean(isError));
+      }
+
+      function renderTrackList(tracks, selectId = null) {
+        const prevId = selectId ? String(selectId) : trackSelect.value;
+        trackSelect.innerHTML = "";
+        for (const t of tracks) {
+          const opt = document.createElement("option");
+          opt.value = String(t.id);
+          opt.textContent = t.title;
+          opt.dataset.url = t.url;
+          trackSelect.appendChild(opt);
+        }
+        if (tracks.length > 0) {
+          if (prevId && [...trackSelect.options].some((o) => o.value === prevId)) {
+            trackSelect.value = prevId;
+          } else {
+            trackSelect.selectedIndex = 0;
+          }
+          const activeOpt = trackSelect.options[trackSelect.selectedIndex];
+          audio.src = activeOpt.dataset.url;
+          audio.load();
+          setMusicStatus(`Sẵn sàng: ${activeOpt.textContent}`);
+        } else {
+          const emptyOpt = document.createElement("option");
+          emptyOpt.value = "";
+          emptyOpt.textContent = "-- Bấm '+ Chọn file nhạc' hoặc 'Quét thư mục' --";
+          trackSelect.appendChild(emptyOpt);
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+          setMusicStatus("Chưa có file nhạc nào.");
+        }
+        playBtn.textContent = audio.paused ? "▶ Play" : "❚❚ Pause";
+      }
+
+      async function loadTracks() {
+        try {
+          const res = await fetch("/api/tracks");
+          if (res.ok) renderTrackList(await res.json());
+        } catch (_) {}
+      }
+
+      pickFileBtn.addEventListener("click", () => {
+        filePicker.value = "";
+        filePicker.click();
+      });
+
+      filePicker.addEventListener("change", async () => {
+        const file = filePicker.files && filePicker.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/tracks/upload", { method: "POST", body: formData });
+        if (res.ok) {
+          const created = await res.json();
+          const listRes = await fetch("/api/tracks");
+          renderTrackList(listRes.ok ? await listRes.json() : [], created.id);
+          try {
+            await audio.play();
+            setMusicStatus(`Đang phát: ${created.title}`);
+          } catch (_) {}
+        }
+      });
+
+      scanBtn.addEventListener("click", async () => {
+        const res = await fetch("/api/tracks/scan", { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          renderTrackList(data.tracks || []);
+          setMusicStatus(`Đã quét xong (+${data.added || 0} bài mới).`);
+        }
+      });
+
+      deleteTrackBtn.addEventListener("click", async () => {
+        const id = trackSelect.value;
+        if (!id) return;
+        const res = await fetch(`/api/tracks/${encodeURIComponent(id)}`, { method: "DELETE" });
+        if (res.ok) {
+          audio.pause();
+          await loadTracks();
+          setMusicStatus("Đã xóa bài nhạc.");
+        }
+      });
+
+      trackSelect.addEventListener("change", async () => {
+        const opt = trackSelect.options[trackSelect.selectedIndex];
+        if (!opt || !opt.dataset.url) return;
+        const wasPlaying = !audio.paused;
+        audio.src = opt.dataset.url;
+        audio.load();
+        if (wasPlaying) {
+          try { await audio.play(); } catch (_) {}
+        }
+      });
+
+      playBtn.addEventListener("click", async () => {
+        const opt = trackSelect.options[trackSelect.selectedIndex];
+        if (!opt || !opt.dataset.url) return;
+        if (!audio.src) audio.src = opt.dataset.url;
+        if (audio.paused) {
+          try {
+            await audio.play();
+            setMusicStatus(`Đang phát: ${opt.textContent}`);
+          } catch (_) {
+            setMusicStatus("File nhạc lỗi hoặc không tồn tại.", true);
+          }
+        } else {
+          audio.pause();
+          setMusicStatus(`Tạm dừng: ${opt.textContent}`);
+        }
+        playBtn.textContent = audio.paused ? "▶ Play" : "❚❚ Pause";
+      });
+
+      loopBtn.addEventListener("click", () => {
+        audio.loop = !audio.loop;
+        loopBtn.classList.toggle("active", audio.loop);
+      });
+
+      volumeSlider.addEventListener("input", () => {
+        audio.volume = Number(volumeSlider.value);
+      });
+
+      audio.addEventListener("play", () => { playBtn.textContent = "❚❚ Pause"; });
+      audio.addEventListener("pause", () => { playBtn.textContent = "▶ Play"; });
+      audio.addEventListener("ended", () => { playBtn.textContent = "▶ Play"; });
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        renderUser();
+        await Promise.all([syncModels(), loadTracks()]);
+        if (state.user && state.user.username) {
+          await refreshUserCredits();
+          await fetchHistory();
+        }
+        if (window.location.pathname === "/app") {
+          showChatWorkspace(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
