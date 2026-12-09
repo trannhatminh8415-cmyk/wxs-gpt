@@ -4,10 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WXS-GPT // Cybersecurity AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
   <style>
     @keyframes wxsSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
+    }
+
+    :root {
+      --wxs-mc-font: 'Silkscreen', 'VT323', 'Courier New', monospace;
     }
 
     html, body {
@@ -16,7 +23,7 @@
       min-height: 100%;
       background-color: #070405;
       color: #f4f4f6;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--wxs-mc-font);
     }
 
     /* ==================== LANDING VIEW ==================== */
@@ -40,6 +47,7 @@
 
     #wxs-landing * {
       box-sizing: border-box;
+      font-family: var(--wxs-mc-font);
     }
 
     .wxs-nav {
@@ -60,14 +68,14 @@
     .wxs-nav-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
     .wxs-nav a {
       color: #d4d4d8;
       text-decoration: none;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 500;
     }
 
@@ -80,7 +88,7 @@
       align-items: center;
       gap: 10px;
       color: #ffffff !important;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.02em;
       white-space: nowrap;
@@ -119,7 +127,7 @@
       border-radius: 9px;
       background: #dc2626;
       color: #ffffff !important;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       border: 1px solid rgba(248, 113, 113, 0.45);
       cursor: pointer;
@@ -134,11 +142,11 @@
     }
 
     .wxs-btn-dark {
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 10px;
       background: rgba(24, 9, 12, 0.9);
       color: #f4f4f6 !important;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       border: 1px solid rgba(239, 68, 68, 0.25);
       cursor: pointer;
@@ -175,8 +183,8 @@
 
     .wxs-hero h1 {
       margin: 0 0 16px;
-      font-size: clamp(36px, 5vw, 56px);
-      line-height: 1.08;
+      font-size: clamp(32px, 4.5vw, 50px);
+      line-height: 1.12;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: -0.02em;
@@ -189,7 +197,7 @@
     .wxs-hero-desc {
       max-width: 540px;
       margin: 0 0 24px;
-      font-size: 15px;
+      font-size: 13.5px;
       color: #a1a1aa;
     }
 
@@ -203,7 +211,7 @@
 
     .wxs-hero-cta .wxs-btn-red {
       padding: 11px 22px;
-      font-size: 14px;
+      font-size: 13px;
       border-radius: 10px;
     }
 
@@ -212,7 +220,7 @@
       align-items: center;
       gap: 18px;
       flex-wrap: wrap;
-      font-size: 12.5px;
+      font-size: 12px;
       color: #a1a1aa;
     }
 
@@ -231,7 +239,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #f4f4f6;
     }
@@ -250,12 +258,12 @@
       border-radius: 12px;
       background: rgba(127, 29, 29, 0.45);
       border: 1px solid rgba(248, 113, 113, 0.32);
-      font-size: 12.5px;
+      font-size: 12px;
       color: #fef2f2;
     }
 
     .wxs-msg-bot-demo {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #d4d4d8;
     }
 
@@ -265,7 +273,7 @@
       border-radius: 10px;
       background: rgba(18, 6, 9, 0.9);
       border: 1px solid rgba(239, 68, 68, 0.2);
-      font-size: 12px;
+      font-size: 11.5px;
       color: #e4e4e7;
     }
 
@@ -288,7 +296,7 @@
     }
 
     .wxs-input-mock-text {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #71717a;
     }
 
@@ -302,7 +310,7 @@
     .wxs-chips {
       display: flex;
       gap: 8px;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #a1a1aa;
     }
 
@@ -341,7 +349,7 @@
 
     .wxs-sec-head h2 {
       margin: 0 0 8px;
-      font-size: clamp(26px, 3.4vw, 38px);
+      font-size: clamp(24px, 3.2vw, 34px);
       font-weight: 800;
       color: #ffffff;
       letter-spacing: -0.015em;
@@ -349,7 +357,7 @@
 
     .wxs-sec-head p {
       margin: 0;
-      font-size: 14px;
+      font-size: 13px;
       color: #a1a1aa;
     }
 
@@ -394,14 +402,14 @@
 
     .wxs-feat-card h3 {
       margin: 0 0 8px;
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #f4f4f6;
     }
 
     .wxs-feat-card p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 12.5px;
       color: #a1a1aa;
     }
 
@@ -426,7 +434,7 @@
       background: transparent;
       border: none;
       color: #f4f4f6;
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -439,7 +447,7 @@
     .wxs-faq-body {
       display: none;
       padding: 0 18px 15px;
-      font-size: 13.5px;
+      font-size: 12.5px;
       color: #a1a1aa;
     }
 
@@ -457,7 +465,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      font-size: 13px;
+      font-size: 12px;
       color: #a1a1aa;
     }
 
@@ -503,8 +511,8 @@
       overflow: hidden;
       background: #070203;
       color: #fdf2f4;
-      font-family: "Courier New", Consolas, "Lucida Console", monospace;
-      font-size: 13px;
+      font-family: var(--wxs-mc-font);
+      font-size: 12.5px;
     }
 
     #wxs-chat-root.active {
@@ -513,11 +521,11 @@
 
     #wxs-chat-root * {
       box-sizing: border-box;
-      font-family: "Courier New", Consolas, "Lucida Console", monospace;
+      font-family: var(--wxs-mc-font);
     }
 
     .wxs-app-sidebar {
-      width: 270px;
+      width: 275px;
       min-width: 225px;
       background: #120508;
       border-right: 1px solid #490e19;
@@ -545,7 +553,7 @@
     }
 
     .wxs-app-brand {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -559,13 +567,13 @@
       border: 1px solid #e11d48;
       background: linear-gradient(135deg, #e11d48, #be123c);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .wxs-app-hist-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.7px;
       text-transform: uppercase;
@@ -591,7 +599,7 @@
       background: #1a070b;
       border: 1px solid transparent;
       color: #fdf2f4;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
     }
 
@@ -704,7 +712,7 @@
       background: #0f2918;
       border: 1px solid #1e783f;
       color: #6ee79c;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
     }
 
@@ -754,7 +762,7 @@
     }
 
     .wxs-app-music-status {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #c2959e;
       min-height: 14px;
     }
@@ -769,7 +777,7 @@
       border: 1px solid #490e19;
       border-radius: 7px;
       padding: 7px 11px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -795,7 +803,7 @@
       border: 1px solid #490e19;
       border-radius: 7px;
       padding: 7px 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       outline: none;
     }
 
@@ -817,7 +825,7 @@
       max-width: 840px;
       padding: 12px 16px;
       border-radius: 11px;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-word;
@@ -856,7 +864,7 @@
       border: 1px solid #490e19;
       border-radius: 9px;
       padding: 11px 14px;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.5;
       outline: none;
     }
@@ -905,7 +913,7 @@
       flex-direction: column;
       gap: 12px;
       color: #fdf2f4;
-      font-family: "Courier New", Consolas, monospace;
+      font-family: var(--wxs-mc-font);
     }
 
     .wxs-auth-tabs {
@@ -924,7 +932,7 @@
       border: none;
       background: transparent;
       color: #c2959e;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -977,8 +985,8 @@
       </a>
 
       <div class="wxs-nav-right">
-        <button type="button" class="wxs-btn-dark" style="padding:7px 13px;font-size:12.5px;" data-open-auth="login">Đăng nhập</button>
-        <button type="button" class="wxs-btn-dark" style="padding:7px 13px;font-size:12.5px;" data-open-auth="register">Đăng kí</button>
+        <button type="button" class="wxs-btn-dark" style="padding:7px 13px;font-size:12px;" data-open-auth="login">Đăng nhập</button>
+        <button type="button" class="wxs-btn-dark" style="padding:7px 13px;font-size:12px;" data-open-auth="register">Đăng kí</button>
         <a href="/app" class="wxs-btn-red" data-open-chat>Open App</a>
       </div>
     </header>
@@ -1008,7 +1016,7 @@
       <div class="wxs-preview-card">
         <div class="wxs-preview-top">
           <span>WXS-GPT</span>
-          <span style="color:#a1a1aa;font-size:12px;">pro + fast</span>
+          <span style="color:#a1a1aa;font-size:11.5px;">wormgpt-pro</span>
         </div>
         <div class="wxs-preview-body">
           <div class="wxs-msg-user-demo">
@@ -1029,7 +1037,7 @@
             <div class="wxs-input-mock-bar">
               <div class="wxs-chips">
                 <span class="wxs-chip">🌐 Internet</span>
-                <span class="wxs-chip">✧ Deep Reasoning (2-3x)</span>
+                <span class="wxs-chip">✧ Deep Reasoning (4x)</span>
               </div>
               <button type="button" class="wxs-send-mock" data-open-chat>↑</button>
             </div>
@@ -1102,7 +1110,7 @@
             <span style="color:#f87171;font-size:18px;">−</span>
           </button>
           <div class="wxs-faq-body">
-            <strong>wxs-fast</strong> tối ưu tốc độ phản hồi nhanh; <strong>wormgpt-pro</strong> tăng ngữ cảnh, mở rộng độ dài trả lời và suy luận/kiểm tra chéo 2–3 bước trước khi xuất đáp án.
+            <strong>wxs-fast</strong> tối ưu tốc độ phản hồi nhanh; <strong>wormgpt-pro</strong> tăng ngữ cảnh, mở rộng độ dài trả lời và suy luận/kiểm tra chéo đa bước trước khi xuất đáp án.
           </div>
         </div>
 
@@ -1151,7 +1159,7 @@
           <strong id="userLabel">chưa đăng nhập</strong>
           <span class="wxs-app-badge" id="roleBadge">GUEST</span>
         </div>
-        <div style="font-size:12px;color:#c2959e;">
+        <div style="font-size:11.5px;color:#c2959e;">
           Credits: <strong id="creditsValue" style="color:#fdf2f4">0</strong>
         </div>
         <div class="wxs-app-user-actions">
@@ -1174,7 +1182,7 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:12px;color:#c2959e;">Made by n.minhx</span>
+            <span style="font-size:11.5px;color:#c2959e;">Made by n.minhx</span>
             <div class="wxs-app-avatar">
               <img src="/static/avatar.jpeg" alt="Avatar" />
             </div>
@@ -1215,7 +1223,7 @@
   <div class="wxs-app-modal-bg" id="authModal" role="dialog" aria-modal="true">
     <div class="wxs-app-modal" id="authModalBox">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div style="font-size:15px;font-weight:700;" id="authModalTitle">Đăng nhập tài khoản</div>
+        <div style="font-size:14px;font-weight:700;" id="authModalTitle">Đăng nhập tài khoản</div>
         <button type="button" class="wxs-app-btn" id="closeAuthBtn">×</button>
       </div>
 
@@ -1229,7 +1237,7 @@
       <!-- Form Đăng nhập riêng -->
       <div class="wxs-auth-panel active" id="loginPanel">
         <div style="font-size:11px;color:#c2959e;">
-          Đăng nhập tài khoản đã có. Tài khoản ADMIN có thể nhập CODE SECRET.
+          Đăng nhập tài khoản đã có. Tài khoản ADMIN nhập CODE SECRET để cấp quyền.
         </div>
         <input type="text" id="loginUsername" placeholder="Tên người dùng..." autocomplete="off" />
         <input type="password" id="loginPassword" placeholder="Mật khẩu tài khoản..." autocomplete="current-password" />
@@ -1370,12 +1378,10 @@
       }
 
       function closeAuthModal() {
-        // Chống đóng nhầm ngay dưới 600ms sau khi mở
         if (Date.now() - state.modalOpenedAt < 600) return;
         authModal.classList.remove("open");
       }
 
-      // Chặn sự kiện click bên trong hộp modal lan ra backdrop
       authModalBox.addEventListener("click", (e) => {
         e.stopPropagation();
       });
@@ -1620,7 +1626,7 @@
           for (const m of merged) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 2-3x)" : m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 4x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {
@@ -1636,7 +1642,7 @@
           for (const m of fallbackList) {
             const opt = document.createElement("option");
             opt.value = m;
-            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 2-3x)" : m;
+            opt.textContent = m === "wormgpt-pro" ? "wormgpt-pro (Deep 4x)" : m;
             modelSelect.appendChild(opt);
           }
           if (prev && [...modelSelect.options].some((o) => o.value === prev)) {

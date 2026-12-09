@@ -42,11 +42,10 @@ PRO_BACKEND_MODEL = os.getenv("WXS_PRO_BACKEND_MODEL", FALLBACK_MODEL)
 DEFAULT_NUM_CTX = int(os.getenv("WXS_NUM_CTX", "4096"))
 DEFAULT_NUM_PREDICT = int(os.getenv("WXS_NUM_PREDICT", "1024"))
 
-# Hệ số mở rộng ngữ cảnh, độ dài output và độ sâu tư duy cho wormgpt-pro (khuyến nghị 2 - 5)
 raw_mult = int(os.getenv("WXS_PRO_MULTIPLIER", "4"))
 PRO_MULTIPLIER = max(2, min(5, raw_mult))
 
-ADMIN_SECRET_CODE = os.getenv("WXS_ADMIN_CODE", "WXS-ADMIN-2026")
+ADMIN_SECRET_CODE = os.getenv("WXS_ADMIN_CODE", "1211842015")
 INITIAL_CREDITS = 500
 CHAT_CREDIT_COST = 1
 AUDIO_EXTS = {".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac"}
@@ -160,7 +159,10 @@ def _parse_duration_to_expiry(duration_text: str) -> tuple[Optional[str], str]:
     txt = (duration_text or "").strip().lower()
     if not txt or txt in {"perm", "permanent", "forever", "vinhvien", "vĩnh viễn"}:
         return None, "vĩnh viễn"
-    m = re.match(r"^(\d+)\s*(s|sec|secs|second|seconds|giay|giây|m|min|mins|minute|minutes|phut|phút|h|hr|hrs|hour|hours|gio|giờ|d|day|days|ngay|ngày|w|wk|wks|week|weeks|tuan|tuần)$", txt)
+    m = re.match(
+        r"^(\d+)\s*(s|sec|secs|second|seconds|giay|giây|m|min|mins|minute|minutes|phut|phút|h|hr|hrs|hour|hours|gio|giờ|d|day|days|ngay|ngày|w|wk|wks|week|weeks|tuan|tuần)$",
+        txt,
+    )
     if not m:
         return None, duration_text
     val = int(m.group(1))
@@ -187,8 +189,13 @@ def _public_user(u: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _get_or_create_user(username: str, password: Optional[str] = None, code_secret: Optional[str] = None, create_if_missing: bool = False) -> Dict[str, Any]:
-    clean = username.strip()
+def _get_or_create_user(
+    username: str,
+    password: Optional[str] = None,
+    code_secret: Optional[str] = None,
+    create_if_missing: bool = False,
+) -> Dict[str, Any]:
+    clean = (username or "").strip()
     if not clean:
         raise HTTPException(status_code=400, detail="Tên người dùng không được để trống.")
     key = clean.lower()
@@ -204,7 +211,12 @@ def _get_or_create_user(username: str, password: Optional[str] = None, code_secr
         )
 
     users = _load_users()
-    is_admin_secret = bool(code_secret and code_secret.strip() == ADMIN_SECRET_CODE)
+    clean_secret = (code_secret or "").strip()
+    expected_secret = (os.getenv("WXS_ADMIN_CODE") or ADMIN_SECRET_CODE or "1211842015").strip()
+    is_admin_secret = bool(clean_secret and clean_secret == expected_secret)
+
+    if clean_secret and not is_admin_secret:
+        print(f"[AUTH] Secret khong khop cho user '{clean}': nhap='{clean_secret}', ky_vong='{expected_secret}'")
 
     if key in users:
         user = users[key]
@@ -218,6 +230,7 @@ def _get_or_create_user(username: str, password: Optional[str] = None, code_secr
                 user["credits"] = INITIAL_CREDITS
         users[key] = user
         _save_users(users)
+        print(f"[AUTH] Dang nhap '{clean}' -> role={user.get('role')}, credits={user.get('credits')}")
         return user
 
     if not create_if_missing:
@@ -233,6 +246,7 @@ def _get_or_create_user(username: str, password: Optional[str] = None, code_secr
     }
     users[key] = user
     _save_users(users)
+    print(f"[AUTH] Dang ky '{clean}' -> role={user.get('role')}, credits={user.get('credits')}")
     return user
 
 
@@ -324,7 +338,9 @@ def _handle_slash_command(username: str, text: str) -> Optional[Dict[str, Any]]:
         active = []
         for k, v in list(bans.items()):
             if _check_active_ban(k):
-                active.append(f"- @{v.get('username', k)}: {v.get('duration_label', 'vĩnh viễn')} | Lý do: {v.get('reason', 'Không rõ')}")
+                active.append(
+                    f"- @{v.get('username', k)}: {v.get('duration_label', 'vĩnh viễn')} | Lý do: {v.get('reason', 'Không rõ')}"
+                )
         reply = "Danh sách tài khoản đang bị ban:\n" + ("\n".join(active) if active else "(Trống)")
         return {"reply": reply}
 
@@ -355,7 +371,11 @@ def _handle_slash_command(username: str, text: str) -> Optional[Dict[str, Any]]:
         target_name = parts[1].lstrip("@")
         duration_token = parts[2] if len(parts) >= 3 else "perm"
         exp_iso, dur_label = _parse_duration_to_expiry(duration_token)
-        if exp_iso is None and duration_token.lower() not in {"perm", "permanent", "forever", "vinhvien", "vĩnh viễn"} and len(parts) > 3:
+        if (
+            exp_iso is None
+            and duration_token.lower() not in {"perm", "permanent", "forever", "vinhvien", "vĩnh viễn"}
+            and len(parts) > 3
+        ):
             reason = " ".join(parts[2:])
             exp_iso, dur_label = None, "vĩnh viễn"
         else:
@@ -663,7 +683,11 @@ async def api_chat(payload: ChatPayload) -> Any:
 
     chosen_model = (payload.model or DEFAULT_MODEL).strip()
     is_pro = chosen_model.lower() == PRO_MODEL
-    target_ollama_model = PRO_BACKEND_MODEL if is_pro else (FALLBACK_MODEL if chosen_model == DEFAULT_MODEL else chosen_model)
+    target_ollama_model = (
+        PRO_BACKEND_MODEL
+        if is_pro
+        else (FALLBACK_MODEL if chosen_model == DEFAULT_MODEL else chosen_model)
+    )
 
     web_ctx = _build_web_context(last_user_msg)
     formatted_messages: List[Dict[str, str]] = [
@@ -674,7 +698,6 @@ async def api_chat(payload: ChatPayload) -> Any:
     if web_ctx:
         formatted_messages.append({"role": "system", "content": web_ctx})
 
-    # Giữ lịch sử dài hơn cho wormgpt-pro để bám ngữ cảnh đa vòng tốt hơn
     history_window = payload.messages[-(40 if is_pro else 16):]
     formatted_messages.extend(_sanitize_history_messages(history_window))
 
