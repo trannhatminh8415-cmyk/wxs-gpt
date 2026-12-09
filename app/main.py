@@ -307,8 +307,9 @@ def _get_or_create_user(
         _save_users(users)
         return user
 
-    if not create_if_missing:
-        raise HTTPException(status_code=404, detail="Tài khoản chưa tồn tại. Vui lòng bấm Đăng kí.")
+if not create_if_missing:
+        if not is_admin_secret:
+            raise HTTPException(status_code=404, detail="Tài khoản chưa tồn tại. Vui lòng bấm Đăng kí.")
 
     role = "admin" if is_admin_secret else "user"
     user = {
