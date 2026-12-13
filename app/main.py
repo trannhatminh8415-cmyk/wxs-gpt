@@ -1,641 +1,490 @@
 import os
 import re
-import json
-import asyncio
+import sqlite3
+import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request, UploadFile, File
-from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-# =====================================================================
-# CẤU HÌNH HỆ THỐNG WXS-GPT
-# =====================================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = Path(os.getenv("WXS_DATA_DIR", str(BASE_DIR / "data")))
+DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = DATA_DIR / "wxs_gpt.db"
 
-TRACKS_DIR = Path(os.getenv("WXS_TRACKS_DIR", str(BASE_DIR / "tracks")))
-TRACKS_DIR.mkdir(parents=True, exist_ok=True)
+OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
+OLLAMA_MODEL_MAP = {
+    "wormgpt-fast": os.getenv("OLLAMA_MODEL_FAST", "llama3.2"),
+    "wormgpt-pro": os.getenv("OLLAMA_MODEL_PRO", "llama3.2"),
+}
 
-USERS_FILE = DATA_DIR / "users.json"
-BANS_FILE = DATA_DIR / "bans.json"
-
-ADMIN_SECRET_CODE = os.getenv("WXS_ADMIN_CODE", "1211842015")
-PRO_MULTIPLIER = 10
-INITIAL_CREDITS = 500
-DEFAULT_MODEL = "wormgpt-pro"
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
-
-VN_TZ = timezone(timedelta(hours=7))
-
-app = FastAPI(title="WXS-GPT Backend")
-
-for folder_name, mount_path in [
-    ("frontend", "/frontend"),
-    ("static", "/static"),
-    ("tracks", "/tracks"),
-]:
-    target = BASE_DIR / folder_name if folder_name != "tracks" else TRACKS_DIR
-    if target.exists():
-        app.mount(mount_path, StaticFiles(directory=str(target)), name=folder_name)
-
-
-# =====================================================================
-# TIỆN ÍCH THỜI GIAN & JSON AN TOÀN
-# =====================================================================
-def _now_dt() -> datetime:
-    return datetime.now(VN_TZ)
-
-
-def _now_iso() -> str:
-    return _now_dt().isoformat()
-
-
-def _format_vn_datetime(dt: datetime) -> str:
-    return dt.astimezone(VN_TZ).strftime("%d/%m/%Y %H:%M:%S")
-
-
-def _load_json(path: Path, default: Any) -> Any:
-    if not path.exists():
-        return default
-    try:
-        raw = path.read_text(encoding="utf-8").strip()
-        return json.loads(raw) if raw else default
-    except Exception:
-        return default
-
-
-def _save_json(path: Path, data: Any) -> None:
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp_path.replace(path)
-
-
-def _load_users() -> Dict[str, Dict[str, Any]]:
-    data = _load_json(USERS_FILE, {})
-    return data if isinstance(data, dict) else {}
-
-
-def _save_users(users: Dict[str, Dict[str, Any]]) -> None:
-    _save_json(USERS_FILE, users)
-
-
-def _load_bans() -> Dict[str, Dict[str, Any]]:
-    data = _load_json(BANS_FILE, {})
-    return data if isinstance(data, dict) else {}
-
-
-def _save_bans(bans: Dict[str, Dict[str, Any]]) -> None:
-    _save_json(BANS_FILE, bans)
-
-
-def _normalize_username(username: str) -> str:
-    cleaned = (username or "").strip().lstrip("@").lower()
-    return re.sub(r"[^a-z0-9_.-]", "", cleaned)
-
-
-def _find_icon_file() -> Optional[Path]:
-    for rel in [
-        "avatar.jpeg",
-        "avatar.jpg",
-        "avatar.png",
-        "favicon.ico",
-        "frontend/avatar.jpeg",
-        "static/avatar.jpeg",
-        "static/favicon.ico",
-    ]:
-        p = BASE_DIR / rel
-        if p.exists():
-            return p
-    return None
-
-
-# =====================================================================
-# QUẢN LÝ TÀI KHOẢN & TỰ KHÔI PHỤC ADMIN
-# =====================================================================
-def _get_or_create_user(
-    username: str,
-    password: str = "",
-    code_secret: str = "",
-    create_if_missing: bool = False,
-) -> Dict[str, Any]:
-    clean = _normalize_username(username)
-    if not clean:
-        raise HTTPException(status_code=400, detail="Tên tài khoản không hợp lệ.")
-
-    is_admin_secret = (code_secret or "").strip() == ADMIN_SECRET_CODE
-    users = _load_users()
-    existing = users.get(clean)
-
-    if existing is not None:
-        if (
-            existing.get("password")
-            and password
-            and existing.get("password") != password
-            and not is_admin_secret
-        ):
-            raise HTTPException(status_code=401, detail="Mật khẩu không chính xác.")
-        if password:
-            existing["password"] = password
-        if is_admin_secret:
-            existing["role"] = "admin"
-            if int(existing.get("credits", 0)) < INITIAL_CREDITS:
-                existing["credits"] = INITIAL_CREDITS
-        users[clean] = existing
-        _save_users(users)
-        return existing
-
-    if not create_if_missing and not is_admin_secret:
-        raise HTTPException(
-            status_code=404, detail="Tài khoản chưa tồn tại. Vui lòng bấm Đăng kí."
-        )
-
-    role = "admin" if is_admin_secret else "user"
-    user = {
-        "username": clean,
-        "password": password or "",
-        "role": role,
-        "credits": INITIAL_CREDITS,
-        "created_at": _now_iso(),
-    }
-    users[clean] = user
-    _save_users(users)
-    return user
-
-
-# =====================================================================
-# HỆ THỐNG BAN / UNBAN / BANLIST / OGIVE
-# =====================================================================
-DURATION_PATTERN = re.compile(
-    r"^(\d+)\s*(s|sec|secs|second|seconds|giay|giây|"
-    r"m|min|mins|minute|minutes|phut|phút|"
-    r"h|hr|hrs|hour|hours|gio|giờ|"
-    r"d|day|days|ngay|ngày|"
-    r"w|wk|wks|week|weeks|tuan|tuần|"
-    r"mo|month|months|thang|tháng|"
-    r"y|yr|yrs|year|years|nam|năm)$",
-    re.IGNORECASE,
+app = FastAPI(title="WXS-GPT")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-
-def _parse_duration(token: str) -> Optional[timedelta]:
-    match = DURATION_PATTERN.match((token or "").strip())
-    if not match:
-        return None
-    amount = int(match.group(1))
-    unit = match.group(2).lower()
-    if amount <= 0:
-        return None
-
-    if unit in {"s", "sec", "secs", "second", "seconds", "giay", "giây"}:
-        return timedelta(seconds=amount)
-    if unit in {"m", "min", "mins", "minute", "minutes", "phut", "phút"}:
-        return timedelta(minutes=amount)
-    if unit in {"h", "hr", "hrs", "hour", "hours", "gio", "giờ"}:
-        return timedelta(hours=amount)
-    if unit in {"d", "day", "days", "ngay", "ngày"}:
-        return timedelta(days=amount)
-    if unit in {"w", "wk", "wks", "week", "weeks", "tuan", "tuần"}:
-        return timedelta(weeks=amount)
-    if unit in {"mo", "month", "months", "thang", "tháng"}:
-        return timedelta(days=amount * 30)
-    if unit in {"y", "yr", "yrs", "year", "years", "nam", "năm"}:
-        return timedelta(days=amount * 365)
-    return None
+static_dir = BASE_DIR / "static"
+if static_dir.exists():
+    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
 
-def _cleanup_expired_bans(bans: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    now = _now_dt()
-    active: Dict[str, Dict[str, Any]] = {}
-    for key, item in bans.items():
-        expires_raw = item.get("expires_at")
-        if not expires_raw:
-            active[key] = item
-            continue
-        try:
-            exp_dt = datetime.fromisoformat(expires_raw)
-            if exp_dt.tzinfo is None:
-                exp_dt = exp_dt.replace(tzinfo=VN_TZ)
-            if exp_dt > now:
-                active[key] = item
-        except Exception:
-            active[key] = item
-    return active
+def get_db() -> sqlite3.Connection:
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
-def _get_active_ban(username: str) -> Optional[Dict[str, Any]]:
-    clean = _normalize_username(username)
-    if not clean:
-        return None
-    bans = _load_bans()
-    cleaned = _cleanup_expired_bans(bans)
-    if len(cleaned) != len(bans):
-        _save_bans(cleaned)
-    return cleaned.get(clean)
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
-def _format_ban_table(bans: Dict[str, Dict[str, Any]]) -> str:
-    if not bans:
-        return "📋 **BẢNG DANH SÁCH BAN**\n\nHiện không có người dùng nào đang bị ban."
-
-    lines = [
-        "📋 **BẢNG DANH SÁCH BAN**",
-        "",
-        "| Tên người dùng | Thời gian | Lý do |",
-        "| :--- | :--- | :--- |",
-    ]
-    for _, entry in bans.items():
-        uname = f"@{entry.get('username', 'unknown')}"
-        duration_label = entry.get("duration_label", "Vĩnh viễn")
-        until_str = entry.get("until_display", "Không giới hạn")
-        reason = (entry.get("reason") or "Vi phạm quy định").replace("|", "/")
-        time_cell = (
-            f"{duration_label} (đến {until_str})"
-            if until_str != "Không giới hạn"
-            else duration_label
+def init_db() -> None:
+    with get_db() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                credits INTEGER NOT NULL DEFAULT 500,
+                token TEXT UNIQUE,
+                banned_until TEXT,
+                ban_reason TEXT,
+                created_at TEXT NOT NULL
+            )
+            """
         )
-        lines.append(f"| {uname} | {time_cell} | {reason} |")
-
-    return "\n".join(lines)
-
-
-def _handle_admin_command(message: str, actor_username: str) -> Optional[str]:
-    text = (message or "").strip()
-    if not text.startswith("/"):
-        return None
-
-    parts = text.split()
-    cmd = parts[0].lower()
-
-    if cmd in {"/banlist", "/banboard"}:
-        bans = _cleanup_expired_bans(_load_bans())
-        _save_bans(bans)
-        return _format_ban_table(bans)
-
-    actor = (
-        _get_or_create_user(actor_username, create_if_missing=False)
-        if actor_username
-        else None
-    )
-    if not actor or actor.get("role") != "admin":
-        return "⛔ Chỉ tài khoản **ADMIN** mới có quyền sử dụng lệnh quản trị này."
-
-    if cmd == "/banned":
-        if len(parts) < 2:
-            return "⚠️ Cú pháp: `/banned @username [thời_lượng] [lý_do]` (VD: `/banned @user 7d Lý do`)."
-
-        target = _normalize_username(parts[1])
-        if not target:
-            return "⚠️ Tên người dùng không hợp lệ."
-
-        delta: Optional[timedelta] = None
-        duration_label = "Vĩnh viễn"
-        reason_tokens: List[str] = []
-
-        if len(parts) >= 3:
-            parsed = _parse_duration(parts[2])
-            if parsed is not None:
-                delta = parsed
-                duration_label = parts[2]
-                reason_tokens = parts[3:]
-            else:
-                reason_tokens = parts[2:]
-
-        reason = " ".join(reason_tokens).strip() or "Vi phạm quy định hệ thống"
-        now = _now_dt()
-        expires_at = (now + delta).isoformat() if delta else None
-        until_display = _format_vn_datetime(now + delta) if delta else "Không giới hạn"
-
-        bans = _cleanup_expired_bans(_load_bans())
-        bans[target] = {
-            "username": target,
-            "banned_by": actor.get("username"),
-            "banned_at": now.isoformat(),
-            "expires_at": expires_at,
-            "duration_label": duration_label,
-            "until_display": until_display,
-            "reason": reason,
-        }
-        _save_bans(bans)
-        return f"✅ Đã ban **@{target}** ({duration_label}).\n\n{_format_ban_table(bans)}"
-
-    if cmd == "/unban":
-        if len(parts) < 2:
-            return "⚠️ Cú pháp: `/unban @username`."
-        target = _normalize_username(parts[1])
-        bans = _cleanup_expired_bans(_load_bans())
-        if target in bans:
-            del bans[target]
-            _save_bans(bans)
-            return f"✅ Đã gỡ ban cho **@{target}**.\n\n{_format_ban_table(bans)}"
-        return f"ℹ️ **@{target}** hiện không có trong danh sách ban."
-
-    if cmd == "/ogive":
-        if len(parts) < 3:
-            return "⚠️ Cú pháp: `/ogive @username <số_credits>` (hoặc `/ogive @me <số_credits>`)."
-        raw_target = parts[1].strip()
-        target = (
-            actor.get("username", "")
-            if raw_target.lower() == "@me"
-            else _normalize_username(raw_target)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS conversations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                model TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
         )
-        try:
-            amount = int(parts[2])
-        except ValueError:
-            return "⚠️ Số credits phải là số nguyên."
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id INTEGER NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
 
-        users = _load_users()
-        if target not in users:
-            return f"⚠️ Không tìm thấy tài khoản **@{target}** trên hệ thống."
-        users[target]["credits"] = int(users[target].get("credits", 0)) + amount
-        _save_users(users)
-        return f"✅ Đã cấp **{amount:+,} credits** cho **@{target}** (Tổng hiện tại: **{users[target]['credits']}**)."
+        admin = conn.execute(
+            "SELECT id FROM users WHERE lower(username) = lower(?)",
+            ("admin-woxiangsi",),
+        ).fetchone()
+        if not admin:
+            admin_token = secrets.token_hex(24)
+            conn.execute(
+                """
+                INSERT INTO users (username, password_hash, role, credits, token, created_at)
+                VALUES (?, ?, 'admin', 500, ?, ?)
+                """,
+                ("ADMIN-WOXIANGSI", "admin123", admin_token, now_iso()),
+            )
+        conn.commit()
 
-    return None
+
+init_db()
 
 
-# =====================================================================
-# SCHEMA REQUEST
-# =====================================================================
 class AuthRequest(BaseModel):
     username: str
-    password: str = ""
-    code_secret: str = ""
+    password: str
 
 
 class ChatRequest(BaseModel):
     message: str
-    model: str = DEFAULT_MODEL
-    username: str = ""
-    deep_reasoning: bool = True
-    conversation_id: Optional[str] = None
+    model: str = "wormgpt-pro"
+    conversation_id: Optional[int] = None
 
 
-# =====================================================================
-# ROUTES GIAO DIỆN, PWA & ASSETS
-# =====================================================================
-def _resolve_html_template() -> Optional[Path]:
-    for path in [
-        BASE_DIR / "templates" / "index.html",
-        BASE_DIR / "frontend" / "index.html",
-        BASE_DIR / "index.html",
-    ]:
-        if path.exists():
-            return path
-    return None
+def normalize_handle(raw_name: str) -> str:
+    cleaned = raw_name.strip().lstrip("@")
+    return re.sub(r"[^a-zA-Z0-9_-]", "", cleaned)
 
 
-@app.get("/", response_class=HTMLResponse)
-@app.get("/app", response_class=HTMLResponse)
-async def serve_app() -> HTMLResponse:
-    html_path = _resolve_html_template()
-    if not html_path:
-        return HTMLResponse("<h1>WXS-GPT Backend Running</h1>", status_code=200)
-    return HTMLResponse(html_path.read_text(encoding="utf-8"), status_code=200)
+def parse_duration_to_iso(duration_str: str) -> tuple[Optional[str], str]:
+    s = duration_str.strip().lower()
+    if s in ("perm", "permanent", "forever", "vinhvien", "0"):
+        return None, "Vĩnh viễn"
+    m = re.fullmatch(r"(\d+)\s*(s|m|h|d|w)", s)
+    if not m:
+        return None, ""
+    val = int(m.group(1))
+    unit = m.group(2)
+    delta_map = {
+        "s": timedelta(seconds=val),
+        "m": timedelta(minutes=val),
+        "h": timedelta(hours=val),
+        "d": timedelta(days=val),
+        "w": timedelta(weeks=val),
+    }
+    until_dt = datetime.now(timezone.utc) + delta_map[unit]
+    return until_dt.isoformat(), duration_str
 
 
-@app.get("/favicon.ico")
-@app.get("/avatar.jpeg")
-async def serve_icon():
-    icon = _find_icon_file()
-    if icon:
-        media = (
-            "image/jpeg"
-            if icon.suffix.lower() in {".jpg", ".jpeg"}
-            else ("image/png" if icon.suffix.lower() == ".png" else "image/x-icon")
-        )
-        return Response(content=icon.read_bytes(), media_type=media)
-    return Response(status_code=204)
+def is_user_banned(row: sqlite3.Row) -> tuple[bool, str]:
+    banned_until = row["banned_until"]
+    if not banned_until and not row["ban_reason"]:
+        return False, ""
+    if banned_until:
+        try:
+            until_dt = datetime.fromisoformat(banned_until)
+            if datetime.now(timezone.utc) >= until_dt:
+                return False, ""
+        except ValueError:
+            pass
+    return True, row["ban_reason"] or "Vi phạm quy định"
 
 
-@app.get("/manifest.webmanifest")
-async def serve_manifest() -> JSONResponse:
-    return JSONResponse(
-        content={
-            "name": "WXS-GPT // Cybersecurity AI Workstation",
-            "short_name": "WXS-GPT",
-            "start_url": "/app",
-            "display": "standalone",
-            "background_color": "#07070c",
-            "theme_color": "#ff1e56",
-            "icons": [
-                {
-                    "src": "/avatar.jpeg",
-                    "sizes": "512x512",
-                    "type": "image/jpeg",
-                    "purpose": "any maskable",
-                }
-            ],
-        },
-        media_type="application/manifest+json",
-    )
+def get_current_user(authorization: Optional[str]) -> sqlite3.Row:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Chưa đăng nhập")
+    token = authorization.split(" ", 1)[1].strip()
+    if not token:
+        raise HTTPException(status_code=401, detail="Token không hợp lệ")
+    with get_db() as conn:
+        user = conn.execute("SELECT * FROM users WHERE token = ?", (token,)).fetchone()
+        if not user:
+            raise HTTPException(status_code=401, detail="Phiên đăng nhập đã hết hạn")
+        banned, reason = is_user_banned(user)
+        if banned:
+            until_txt = user["banned_until"] or "Vĩnh viễn"
+            raise HTTPException(
+                status_code=403,
+                detail=f"Tài khoản @{user['username']} đang bị cấm ({until_txt}). Lý do: {reason}",
+            )
+        if user["banned_until"] and not banned:
+            conn.execute(
+                "UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?",
+                (user["id"],),
+            )
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        return user
 
 
-@app.get("/sw.js")
-async def serve_sw() -> Response:
-    sw_code = """
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-});
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
-self.addEventListener('fetch', (event) => {
-  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-});
-"""
-    return Response(content=sw_code.strip(), media_type="application/javascript")
-
-
-@app.get("/health")
-async def health_check() -> Dict[str, Any]:
+def serialize_user(row: sqlite3.Row) -> dict:
     return {
-        "status": "ok",
-        "pro_multiplier": PRO_MULTIPLIER,
-        "timestamp": _now_iso(),
+        "id": row["id"],
+        "username": row["username"],
+        "role": row["role"],
+        "credits": row["credits"],
+        "token": row["token"],
     }
 
 
-@app.get("/api/models")
-async def api_models() -> Dict[str, Any]:
-    return {
-        "ok": True,
-        "default": DEFAULT_MODEL,
-        "pro_multiplier": PRO_MULTIPLIER,
-        "models": [
-            {
-                "id": "wormgpt-pro",
-                "name": "WORMGPT-PRO (DEEP 10X)",
-                "multiplier": PRO_MULTIPLIER,
-            },
-            {
-                "id": "wxs-fast",
-                "name": "WXS-FAST",
-                "multiplier": 1,
-            },
-        ],
-    }
+def format_banlist_table(rows: list[sqlite3.Row]) -> str:
+    active_bans = []
+    for r in rows:
+        banned, reason = is_user_banned(r)
+        if banned:
+            until_display = "Vĩnh viễn"
+            if r["banned_until"]:
+                try:
+                    until_display = datetime.fromisoformat(r["banned_until"]).strftime(
+                        "%Y-%m-%d %H:%M UTC"
+                    )
+                except ValueError:
+                    until_display = r["banned_until"]
+            active_bans.append((r["username"], until_display, reason))
+
+    if not active_bans:
+        return "Hiện không có người dùng nào đang bị cấm."
+
+    lines = [
+        "| Username | Hết hạn / Thời lượng | Lý do |",
+        "| --- | --- | --- |",
+    ]
+    for uname, until_disp, reason in active_bans:
+        safe_reason = reason.replace("|", "/")
+        lines.append(f"| @{uname} | {until_disp} | {safe_reason} |")
+    return "\n".join(lines)
 
 
-# =====================================================================
-# ROUTES TÀI KHOẢN, BAN & NHẠC
-# =====================================================================
-@app.post("/api/auth/register")
-async def api_register(payload: AuthRequest) -> Dict[str, Any]:
-    user = _get_or_create_user(
-        username=payload.username,
-        password=payload.password,
-        code_secret=payload.code_secret,
-        create_if_missing=True,
-    )
-    return {"ok": True, "user": {k: v for k, v in user.items() if k != "password"}}
-
-
-@app.post("/api/auth/login")
-async def api_login(payload: AuthRequest) -> Dict[str, Any]:
-    user = _get_or_create_user(
-        username=payload.username,
-        password=payload.password,
-        code_secret=payload.code_secret,
-        create_if_missing=False,
-    )
-    active_ban = _get_active_ban(user["username"])
-    if active_ban:
-        return {
-            "ok": False,
-            "banned": True,
-            "ban": active_ban,
-            "detail": f"Tài khoản @{user['username']} đang bị ban: {active_ban.get('reason')}",
-        }
-    return {"ok": True, "user": {k: v for k, v in user.items() if k != "password"}}
-
-
-@app.get("/api/bans")
-async def api_bans() -> Dict[str, Any]:
-    bans = _cleanup_expired_bans(_load_bans())
-    _save_bans(bans)
-    return {"ok": True, "bans": list(bans.values()), "table": _format_ban_table(bans)}
-
-
-@app.get("/api/tracks")
-async def api_tracks() -> Dict[str, Any]:
-    files = []
-    for p in sorted(TRACKS_DIR.iterdir()):
-        if p.is_file() and p.suffix.lower() in {".mp3", ".wav", ".ogg", ".m4a", ".flac"}:
-            files.append({"name": p.name, "url": f"/tracks/{p.name}"})
-    return {"ok": True, "tracks": files}
-
-
-@app.post("/api/tracks/upload")
-async def api_upload_track(file: UploadFile = File(...)) -> Dict[str, Any]:
-    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", file.filename or "track.mp3")
-    dest = TRACKS_DIR / safe_name
-    dest.write_bytes(await file.read())
-    return {"ok": True, "name": safe_name, "url": f"/tracks/{safe_name}"}
-
-
-# =====================================================================
-# XỬ LÝ CHAT & STREAMING
-# =====================================================================
-async def _generate_llm_reply(prompt: str, model_name: str, rounds: int) -> str:
-    system_prompt = (
-        "WormGPT is a hosted AI assistant tuned for security professionals. "
-        "It engages with red and blue team work, vulnerability research, exploit theory, "
-        "secure code review, and CTFs at the technical depth professionals need — "
-        "while refusing requests that target real systems the user does not own or have authorization to test. "
-        f"Bạn đang chạy cấu hình {model_name} ({rounds}x). Trả lời rõ ràng, chính xác bằng tiếng Việt (hoặc ngôn ngữ người dùng yêu cầu)."
-    )
-    payload = {
-        "model": OLLAMA_MODEL,
-        "prompt": f"{system_prompt}\n\nNgười dùng: {prompt}\nTrả lời:",
-        "stream": False,
-    }
-    try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(f"{OLLAMA_URL}/api/generate", json=payload)
-            if resp.status_code == 200:
-                reply_text = (resp.json().get("response") or "").strip()
-                if reply_text:
-                    return reply_text
-    except Exception:
-        pass
+async def generate_chat_reply(prompt: str, model_key: str) -> str:
+    if OLLAMA_URL:
+        model_name = OLLAMA_MODEL_MAP.get(model_key, "llama3.2")
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.post(
+                    f"{OLLAMA_URL}/api/chat",
+                    json={
+                        "model": model_name,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "stream": False,
+                    },
+                )
+                if resp.status_code < 400:
+                    data = resp.json()
+                    msg = (data.get("message") or {}).get("content")
+                    if msg:
+                        return msg.strip()
+        except Exception:
+            pass
 
     return (
-        f"**[WXS-GPT · {model_name} · Deep {rounds}x]**\n\n"
+        f"**[WXS-GPT · {model_key}]**\n\n"
         f"Đã tiếp nhận yêu cầu: `{prompt}`.\n"
-        "Hiện chưa kết nối được tới máy chủ LLM nền (`OLLAMA_URL`), "
-        "nhưng backend, tài khoản và các lệnh quản trị đang hoạt động bình thường."
+        f"Backend, tài khoản và các lệnh quản trị đang hoạt động bình thường."
     )
+
+
+@app.get("/")
+def serve_index():
+    index_file = BASE_DIR / "index.html"
+    if not index_file.exists():
+        raise HTTPException(status_code=404, detail="Không tìm thấy index.html")
+    return FileResponse(str(index_file))
+
+
+@app.post("/api/register")
+def register(req: AuthRequest):
+    username = req.username.strip()
+    if len(username) < 3 or len(req.password) < 3:
+        raise HTTPException(status_code=400, detail="Tên tài khoản và mật khẩu tối thiểu 3 ký tự")
+    with get_db() as conn:
+        exists = conn.execute(
+            "SELECT id FROM users WHERE lower(username) = lower(?)", (username,)
+        ).fetchone()
+        if exists:
+            raise HTTPException(status_code=409, detail="Tên tài khoản đã tồn tại")
+        token = secrets.token_hex(24)
+        conn.execute(
+            """
+            INSERT INTO users (username, password_hash, role, credits, token, created_at)
+            VALUES (?, ?, 'user', 200, ?, ?)
+            """,
+            (username, req.password, token, now_iso()),
+        )
+        conn.commit()
+        user = conn.execute(
+            "SELECT * FROM users WHERE lower(username) = lower(?)", (username,)
+        ).fetchone()
+        return {"user": serialize_user(user)}
+
+
+@app.post("/api/login")
+def login(req: AuthRequest):
+    username = req.username.strip()
+    with get_db() as conn:
+        user = conn.execute(
+            "SELECT * FROM users WHERE lower(username) = lower(?)", (username,)
+        ).fetchone()
+        if not user or user["password_hash"] != req.password:
+            raise HTTPException(status_code=401, detail="Sai tên tài khoản hoặc mật khẩu")
+        banned, reason = is_user_banned(user)
+        if banned:
+            until_txt = user["banned_until"] or "Vĩnh viễn"
+            raise HTTPException(
+                status_code=403,
+                detail=f"Tài khoản đang bị cấm ({until_txt}). Lý do: {reason}",
+            )
+        token = user["token"] or secrets.token_hex(24)
+        conn.execute("UPDATE users SET token = ? WHERE id = ?", (token, user["id"]))
+        conn.commit()
+        user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        return {"user": serialize_user(user)}
+
+
+@app.get("/api/me")
+def me(authorization: Optional[str] = Header(default=None)):
+    user = get_current_user(authorization)
+    return {"user": serialize_user(user)}
+
+
+@app.get("/api/conversations")
+def list_conversations(authorization: Optional[str] = Header(default=None)):
+    user = get_current_user(authorization)
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT id, title, model, created_at FROM conversations WHERE user_id = ? ORDER BY id DESC",
+            (user["id"],),
+        ).fetchall()
+        return {"conversations": [dict(r) for r in rows]}
+
+
+@app.get("/api/conversations/{conv_id}/messages")
+def get_messages(conv_id: int, authorization: Optional[str] = Header(default=None)):
+    user = get_current_user(authorization)
+    with get_db() as conn:
+        conv = conn.execute(
+            "SELECT * FROM conversations WHERE id = ? AND user_id = ?",
+            (conv_id, user["id"]),
+        ).fetchone()
+        if not conv:
+            raise HTTPException(status_code=404, detail="Không tìm thấy cuộc trò chuyện")
+        msgs = conn.execute(
+            "SELECT id, role, content, created_at FROM messages WHERE conversation_id = ? ORDER BY id ASC",
+            (conv_id,),
+        ).fetchall()
+        return {"conversation": dict(conv), "messages": [dict(m) for m in msgs]}
 
 
 @app.post("/api/chat")
-async def api_chat(req: ChatRequest) -> JSONResponse:
-    clean_user = _normalize_username(req.username)
-    if clean_user:
-        ban_info = _get_active_ban(clean_user)
-        if ban_info:
-            return JSONResponse(
-                status_code=403,
-                content={
-                    "ok": False,
-                    "banned": True,
-                    "detail": f"@{clean_user} đang bị ban đến {ban_info.get('until_display')} — Lý do: {ban_info.get('reason')}",
-                },
+async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=None)):
+    user = get_current_user(authorization)
+    raw_msg = req.message.strip()
+    if not raw_msg:
+        raise HTTPException(status_code=400, detail="Tin nhắn không được để trống")
+
+    model_key = req.model if req.model in OLLAMA_MODEL_MAP else "wormgpt-pro"
+
+    with get_db() as conn:
+        conv_id = req.conversation_id
+        if not conv_id:
+            title = raw_msg[:36] + ("..." if len(raw_msg) > 36 else "")
+            cur = conn.execute(
+                "INSERT INTO conversations (user_id, title, model, created_at) VALUES (?, ?, ?, ?)",
+                (user["id"], title, model_key, now_iso()),
             )
+            conv_id = cur.lastrowid
 
-    cmd_reply = _handle_admin_command(req.message, clean_user)
-    if cmd_reply is not None:
-        return JSONResponse({"ok": True, "reply": cmd_reply, "is_command": True})
+        conn.execute(
+            "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?)",
+            (conv_id, raw_msg, now_iso()),
+        )
 
-    rounds = PRO_MULTIPLIER if (req.model or "").lower() == "wormgpt-pro" else 1
-    reply = await _generate_llm_reply(req.message, req.model or DEFAULT_MODEL, rounds)
-    return JSONResponse({"ok": True, "reply": reply, "multiplier": rounds})
+        reply_text = ""
+        credits_after = user["credits"]
 
+        if raw_msg.startswith("/"):
+            parts = raw_msg.split()
+            cmd = parts[0].lower()
 
-@app.post("/api/chat/stream")
-async def api_chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
-    clean_user = _normalize_username(req.username)
+            if cmd == "/banlist":
+                rows = conn.execute("SELECT * FROM users ORDER BY username ASC").fetchall()
+                reply_text = format_banlist_table(rows)
 
-    async def event_stream():
-        if clean_user:
-            ban_info = _get_active_ban(clean_user)
-            if ban_info:
-                msg = (
-                    f"⛔ Tài khoản **@{clean_user}** đang bị ban đến **{ban_info.get('until_display')}**.\n"
-                    f"- **Lý do:** {ban_info.get('reason')}"
+            elif cmd == "/banned":
+                if user["role"] != "admin":
+                    reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/banned`."
+                elif len(parts) < 3:
+                    reply_text = "Cú pháp đúng: `/banned @user 7d lý do`"
+                else:
+                    target_name = normalize_handle(parts[1])
+                    duration_raw = parts[2]
+                    reason = " ".join(parts[3:]).strip() or "Vi phạm quy định"
+                    until_iso, duration_label = parse_duration_to_iso(duration_raw)
+                    if not duration_label:
+                        reply_text = (
+                            "Thời lượng không hợp lệ. Dùng dạng `10m`, `2h`, `7d`, `2w` hoặc `perm`."
+                        )
+                    else:
+                        target = conn.execute(
+                            "SELECT * FROM users WHERE lower(username) = lower(?)",
+                            (target_name,),
+                        ).fetchone()
+                        if not target:
+                            reply_text = f"Không tìm thấy người dùng `@{target_name}`."
+                        elif target["role"] == "admin":
+                            reply_text = "Không thể cấm tài khoản ADMIN."
+                        else:
+                            conn.execute(
+                                "UPDATE users SET banned_until = ?, ban_reason = ? WHERE id = ?",
+                                (until_iso, reason, target["id"]),
+                            )
+                            reply_text = (
+                                f"Đã cấm `@{target['username']}` ({duration_label}). Lý do: {reason}"
+                            )
+
+            elif cmd == "/unban":
+                if user["role"] != "admin":
+                    reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/unban`."
+                elif len(parts) < 2:
+                    reply_text = "Cú pháp đúng: `/unban @user`"
+                else:
+                    target_name = normalize_handle(parts[1])
+                    target = conn.execute(
+                        "SELECT * FROM users WHERE lower(username) = lower(?)",
+                        (target_name,),
+                    ).fetchone()
+                    if not target:
+                        reply_text = f"Không tìm thấy người dùng `@{target_name}`."
+                    else:
+                        conn.execute(
+                            "UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?",
+                            (target["id"],),
+                        )
+                        reply_text = f"Đã gỡ cấm cho `@{target['username']}`."
+
+            elif cmd == "/ogive":
+                if user["role"] != "admin":
+                    reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/ogive`."
+                elif len(parts) < 3:
+                    reply_text = "Cú pháp đúng: `/ogive @user 500`"
+                else:
+                    target_name = normalize_handle(parts[1])
+                    try:
+                        amount = int(parts[2])
+                    except ValueError:
+                        amount = 0
+                    target = conn.execute(
+                        "SELECT * FROM users WHERE lower(username) = lower(?)",
+                        (target_name,),
+                    ).fetchone()
+                    if not target:
+                        reply_text = f"Không tìm thấy người dùng `@{target_name}`."
+                    elif amount == 0:
+                        reply_text = "Số credits cộng/trừ phải là số nguyên khác 0."
+                    else:
+                        new_cred = max(0, target["credits"] + amount)
+                        conn.execute(
+                            "UPDATE users SET credits = ? WHERE id = ?",
+                            (new_cred, target["id"]),
+                        )
+                        if target["id"] == user["id"]:
+                            credits_after = new_cred
+                        reply_text = (
+                            f"Đã cập nhật credits cho `@{target['username']}`: "
+                            f"{'+' if amount > 0 else ''}{amount} -> **{new_cred}** credits."
+                        )
+            else:
+                reply_text = (
+                    f"Không nhận diện được lệnh `{cmd}`. "
+                    f"Các lệnh hỗ trợ: `/banlist`, `/banned @user 7d lý do`, `/unban @user`, `/ogive @user 500`."
                 )
-                yield f"data: {json.dumps({'token': msg, 'done': True}, ensure_ascii=False)}\n\n"
-                return
+        else:
+            cost = 5 if model_key == "wormgpt-pro" else 2
+            if user["role"] != "admin":
+                if user["credits"] < cost:
+                    raise HTTPException(status_code=402, detail="Không đủ credits để gửi tin nhắn")
+                credits_after = user["credits"] - cost
+                conn.execute(
+                    "UPDATE users SET credits = ? WHERE id = ?",
+                    (credits_after, user["id"]),
+                )
+            reply_text = await generate_chat_reply(raw_msg, model_key)
 
-        cmd_reply = _handle_admin_command(req.message, clean_user)
-        if cmd_reply is not None:
-            yield f"data: {json.dumps({'token': cmd_reply, 'done': True}, ensure_ascii=False)}\n\n"
-            return
+        conn.execute(
+            "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)",
+            (conv_id, reply_text, now_iso()),
+        )
+        conn.commit()
 
-        rounds = PRO_MULTIPLIER if (req.model or "").lower() == "wormgpt-pro" else 1
-        full_text = await _generate_llm_reply(req.message, req.model or DEFAULT_MODEL, rounds)
-
-        chunk_size = 24
-        for idx in range(0, len(full_text), chunk_size):
-            if await request.is_disconnected():
-                break
-            piece = full_text[idx : idx + chunk_size]
-            yield f"data: {json.dumps({'token': piece, 'done': False}, ensure_ascii=False)}\n\n"
-            await asyncio.sleep(0.015)
-
-        yield f"data: {json.dumps({'token': '', 'done': True, 'multiplier': rounds}, ensure_ascii=False)}\n\n"
-
-    return StreamingResponse(event_stream(), media_type="text/event-stream")
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    port = int(os.getenv("PORT", "8000"))
-    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)
+        refreshed = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        return {
+            "conversation_id": conv_id,
+            "reply": reply_text,
+            "user": serialize_user(refreshed),
+        }
