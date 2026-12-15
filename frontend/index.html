@@ -364,7 +364,7 @@
 
     .auth-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--bg-panel);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
@@ -463,6 +463,63 @@
       color: #ff6b78;
       font-size: 14px;
       min-height: 20px;
+    }
+
+    .saved-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .saved-item-name {
+      font-size: 14px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-quick-login {
+      background: linear-gradient(180deg, var(--red-bright) 0%, var(--red-dark) 100%);
+      border: 1px solid var(--red-bright);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-remove-saved {
+      background: #100709;
+      border: 1px solid var(--border-dim);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* ================= ỨNG DỤNG CHAT CHÍNH ================= */
@@ -793,7 +850,7 @@
       filter: brightness(1.1);
     }
 
-    /* Modal Cài đặt */
+    /* Modal Cài đặt & Hỏi lưu tài khoản */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -824,12 +881,25 @@
       color: var(--red-bright);
     }
 
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     .modal-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 4px;
     }
 
     .modal-close {
@@ -1045,6 +1115,11 @@
         <button id="authSubmitBtn" class="btn-primary" type="submit">Đăng nhập</button>
         <div id="authError" class="auth-error"></div>
       </form>
+
+      <div id="savedAccountsBox" class="saved-box hidden">
+        <div class="saved-title">Tài khoản đã lưu trên trình duyệt</div>
+        <div id="savedAccountsList"></div>
+      </div>
     </div>
   </div>
 
@@ -1109,10 +1184,31 @@
     </main>
   </div>
 
+  <!-- ================= MODAL HỎI LƯU THÔNG TIN ĐĂNG NHẬP ================= -->
+  <div id="saveAccountModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-title">Lưu thông tin đăng nhập?</div>
+      <div id="saveAccountDesc" class="modal-desc">
+        Bạn có muốn lưu tài khoản này để lần sau vào thẳng ứng dụng mà không cần nhập lại tên tài khoản và mật khẩu không?
+      </div>
+      <div class="modal-actions">
+        <button id="btnDontSaveAccount" class="modal-close" type="button">Không lưu</button>
+        <button id="btnConfirmSaveAccount" class="btn-quick-login" type="button">Lưu tài khoản</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL CÀI ĐẶT ================= -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-title">Cài đặt giao diện</div>
+      <div class="modal-row">
+        <span>Tự động vào tài khoản đã lưu</span>
+        <select id="autoLoginSelect" class="model-select">
+          <option value="on" selected>Bật</option>
+          <option value="off">Tắt</option>
+        </select>
+      </div>
       <div class="modal-row">
         <span>Cỡ chữ khung chat</span>
         <select id="fontSizeSelect" class="model-select">
@@ -1134,11 +1230,15 @@
 
   <script>
     const TOKEN_KEY = 'wxs_gpt_token';
+    const SAVED_ACCOUNTS_KEY = 'wxs_gpt_saved_accounts';
+    const AUTO_LOGIN_KEY = 'wxs_gpt_auto_login';
+
     let authMode = 'login';
     let currentUser = null;
     let currentConvId = null;
     let deferredPrompt = null;
     let banWatchTimer = null;
+    let pendingSaveCreds = null;
 
     const landingPage = document.getElementById('landingPage');
     const authScreen = document.getElementById('authScreen');
@@ -1154,6 +1254,11 @@
     const authSubmitBtn = document.getElementById('authSubmitBtn');
     const authError = document.getElementById('authError');
 
+    const savedAccountsBox = document.getElementById('savedAccountsBox');
+    const savedAccountsList = document.getElementById('savedAccountsList');
+    const saveAccountModal = document.getElementById('saveAccountModal');
+    const saveAccountDesc = document.getElementById('saveAccountDesc');
+
     const sidebarUsername = document.getElementById('sidebarUsername');
     const sidebarBadge = document.getElementById('sidebarBadge');
     const sidebarCredits = document.getElementById('sidebarCredits');
@@ -1164,8 +1269,108 @@
     const modelSelect = document.getElementById('modelSelect');
 
     const settingsModal = document.getElementById('settingsModal');
+    const autoLoginSelect = document.getElementById('autoLoginSelect');
     const fontSizeSelect = document.getElementById('fontSizeSelect');
     const gridToggleSelect = document.getElementById('gridToggleSelect');
+
+    function getSavedAccounts() {
+      try {
+        const raw = localStorage.getItem(SAVED_ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedAccounts(list) {
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list));
+      renderSavedAccounts();
+    }
+
+    function upsertSavedAccount(creds) {
+      if (!creds || !creds.username || !creds.password) return;
+      const list = getSavedAccounts().filter(
+        (item) => item.username.toLowerCase() !== creds.username.toLowerCase()
+      );
+      list.unshift({
+        username: creds.username,
+        password: creds.password,
+        secret_code: creds.secret_code || '',
+      });
+      setSavedAccounts(list.slice(0, 5));
+    }
+
+    function removeSavedAccount(username) {
+      const list = getSavedAccounts().filter(
+        (item) => item.username.toLowerCase() !== username.toLowerCase()
+      );
+      setSavedAccounts(list);
+    }
+
+    async function loginWithCredentials(creds, promptSaveAfterRegister = false) {
+      authError.textContent = '';
+      const data = await apiFetch('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: creds.username,
+          password: creds.password,
+        }),
+      });
+      setToken(data.user.token);
+      await enterApp(data.user);
+
+      if (promptSaveAfterRegister) {
+        pendingSaveCreds = creds;
+        saveAccountDesc.textContent = `Bạn có muốn lưu tài khoản "${creds.username}" không? Lần sau mở lại trang sẽ tự vào thẳng ứng dụng mà không cần nhập lại tài khoản và mật khẩu.`;
+        saveAccountModal.classList.remove('hidden');
+      }
+    }
+
+    function renderSavedAccounts() {
+      const list = getSavedAccounts();
+      savedAccountsList.innerHTML = '';
+      if (!list.length) {
+        savedAccountsBox.classList.add('hidden');
+        return;
+      }
+      savedAccountsBox.classList.remove('hidden');
+      for (const acc of list) {
+        const row = document.createElement('div');
+        row.className = 'saved-item';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'saved-item-name';
+        nameEl.textContent = acc.username;
+
+        const actionsEl = document.createElement('div');
+        actionsEl.className = 'saved-item-actions';
+
+        const btnQuick = document.createElement('button');
+        btnQuick.type = 'button';
+        btnQuick.className = 'btn-quick-login';
+        btnQuick.textContent = 'Vào ngay';
+        btnQuick.addEventListener('click', async () => {
+          try {
+            await loginWithCredentials(acc, false);
+          } catch (err) {
+            authError.textContent = err.message;
+          }
+        });
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-remove-saved';
+        btnDel.textContent = 'Xóa';
+        btnDel.addEventListener('click', () => removeSavedAccount(acc.username));
+
+        actionsEl.appendChild(btnQuick);
+        actionsEl.appendChild(btnDel);
+        row.appendChild(nameEl);
+        row.appendChild(actionsEl);
+        savedAccountsList.appendChild(row);
+      }
+    }
 
     function stopBanWatch() {
       if (banWatchTimer) {
@@ -1181,34 +1386,59 @@
       currentConvId = null;
       authPassword.value = '';
       authSecretCode.value = '';
-      showAuth();
-      tabLogin.click();
+      authMode = 'login';
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      secretCodeGroup.classList.add('hidden');
+      authSubmitBtn.textContent = 'Đăng nhập';
+      renderSavedAccounts();
+      appShell.classList.add('hidden');
+      landingPage.classList.add('hidden');
+      authScreen.classList.remove('hidden');
       authError.textContent = message || 'Tài khoản của bạn đã bị cấm.';
+    }
+
+    async function checkBanStatusNow() {
+      const token = getToken();
+      if (!token) return false;
+      try {
+        const res = await fetch('/api/me', {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403) {
+          handleAccountBanned(data.detail);
+          return true;
+        }
+        if (res.status === 401) {
+          stopBanWatch();
+          setToken('');
+          currentUser = null;
+          return true;
+        }
+        if (res.ok && data.user) {
+          renderUserInfo(data.user);
+        }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời
+      }
+      return false;
     }
 
     function startBanWatch() {
       stopBanWatch();
-      banWatchTimer = setInterval(async () => {
+      banWatchTimer = setInterval(() => {
         if (!getToken() || appShell.classList.contains('hidden')) return;
-        try {
-          const res = await fetch('/api/me', {
-            headers: { Authorization: `Bearer ${getToken()}` },
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.status === 403) {
-            handleAccountBanned(data.detail);
-          } else if (res.status === 401) {
-            stopBanWatch();
-            setToken('');
-            showAuth();
-          } else if (res.ok && data.user) {
-            renderUserInfo(data.user);
-          }
-        } catch {
-          // Bỏ qua lỗi mạng tạm thời
-        }
-      }, 4000);
+        checkBanStatusNow();
+      }, 2500);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getToken() && !appShell.classList.contains('hidden')) {
+        checkBanStatusNow();
+      }
+    });
 
     function showLanding() {
       stopBanWatch();
@@ -1219,6 +1449,7 @@
 
     function showAuth() {
       stopBanWatch();
+      renderSavedAccounts();
       appShell.classList.add('hidden');
       landingPage.classList.add('hidden');
       authScreen.classList.remove('hidden');
@@ -1240,7 +1471,7 @@
       if (options.body && !headers['Content-Type']) {
         headers['Content-Type'] = 'application/json';
       }
-      const res = await fetch(path, { ...options, headers });
+      const res = await fetch(path, { ...options, headers, cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (res.status === 403 && getToken() && !path.startsWith('/api/login') && !path.startsWith('/api/register')) {
         handleAccountBanned(data.detail);
@@ -1362,6 +1593,7 @@
       appShell.classList.remove('hidden');
       startNewChat();
       startBanWatch();
+      await checkBanStatusNow();
     }
 
     document.getElementById('btnNavLogin').addEventListener('click', showAuth);
@@ -1389,28 +1621,40 @@
     authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       authError.textContent = '';
-      const isLogin = authMode === 'login';
-      const endpoint = isLogin ? '/api/login' : '/api/register';
-      const payload = isLogin
-        ? {
-            username: authUsername.value.trim(),
-            password: authPassword.value,
-          }
-        : {
-            username: authUsername.value.trim(),
-            password: authPassword.value,
-            secret_code: authSecretCode.value.trim(),
-          };
+      const uname = authUsername.value.trim();
+      const pwd = authPassword.value;
+      const secret = authSecretCode.value.trim();
+
       try {
-        const data = await apiFetch(endpoint, {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
-        setToken(data.user.token);
-        await enterApp(data.user);
+        if (authMode === 'login') {
+          await loginWithCredentials({ username: uname, password: pwd, secret_code: '' }, false);
+        } else {
+          await apiFetch('/api/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: uname,
+              password: pwd,
+              secret_code: secret,
+            }),
+          });
+          await loginWithCredentials({ username: uname, password: pwd, secret_code: secret }, true);
+        }
       } catch (err) {
         authError.textContent = err.message;
       }
+    });
+
+    document.getElementById('btnConfirmSaveAccount').addEventListener('click', () => {
+      if (pendingSaveCreds) {
+        upsertSavedAccount(pendingSaveCreds);
+        pendingSaveCreds = null;
+      }
+      saveAccountModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnDontSaveAccount').addEventListener('click', () => {
+      pendingSaveCreds = null;
+      saveAccountModal.classList.add('hidden');
     });
 
     chatForm.addEventListener('submit', async (e) => {
@@ -1460,6 +1704,15 @@
       settingsModal.classList.add('hidden');
     });
 
+    const savedAutoLogin = localStorage.getItem(AUTO_LOGIN_KEY);
+    if (savedAutoLogin === 'off') {
+      autoLoginSelect.value = 'off';
+    }
+
+    autoLoginSelect.addEventListener('change', () => {
+      localStorage.setItem(AUTO_LOGIN_KEY, autoLoginSelect.value);
+    });
+
     fontSizeSelect.addEventListener('change', () => {
       document.querySelectorAll('.msg-bubble').forEach((el) => {
         el.style.fontSize = fontSizeSelect.value;
@@ -1491,13 +1744,29 @@
       }
     });
 
+    renderSavedAccounts();
+
     (async () => {
-      if (!getToken()) return;
-      try {
-        const data = await apiFetch('/api/me');
-        await enterApp(data.user);
-      } catch {
-        setToken('');
+      if (getToken()) {
+        try {
+          const data = await apiFetch('/api/me');
+          await enterApp(data.user);
+          return;
+        } catch {
+          setToken('');
+        }
+      }
+
+      if (autoLoginSelect.value === 'on') {
+        const savedList = getSavedAccounts();
+        for (const acc of savedList) {
+          try {
+            await loginWithCredentials(acc, false);
+            return;
+          } catch {
+            // Thử tài khoản lưu tiếp theo nếu có
+          }
+        }
       }
     })();
   </script>
