@@ -19,6 +19,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = Path(os.getenv("DB_PATH", str(DATA_DIR / "wxs_gpt.db")))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
+ADMIN_SECRET = os.getenv("ADMIN_SECRET", "1211842015").strip()
 OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 OLLAMA_MODEL_MAP = {
     "wormgpt-fast": os.getenv("OLLAMA_MODEL_FAST", "llama3.2"),
@@ -34,7 +35,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for static_candidate in [BASE_DIR / "frontend" / "static", BASE_DIR / "static", BASE_DIR / "app" / "static"]:
+for static_candidate in [
+    BASE_DIR / "frontend" / "static",
+    BASE_DIR / "static",
+    BASE_DIR / "app" / "static",
+]:
     if static_candidate.exists():
         app.mount("/static", StaticFiles(directory=str(static_candidate)), name="static")
         break
@@ -134,9 +139,15 @@ def init_db() -> None:
 init_db()
 
 
-class AuthRequest(BaseModel):
+class LoginRequest(BaseModel):
     username: str
     password: str
+
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    secret_code: Optional[str] = ""
 
 
 class ChatRequest(BaseModel):
@@ -296,10 +307,19 @@ def serve_index():
 
 
 @app.post("/api/register")
-def register(req: AuthRequest):
+def register(req: RegisterRequest):
     username = req.username.strip()
     if len(username) < 3 or len(req.password) < 3:
         raise HTTPException(status_code=400, detail="Tên tài khoản và mật khẩu tối thiểu 3 ký tự")
+
+    secret_input = (req.secret_code or "").strip()
+    if secret_input and secret_input != ADMIN_SECRET:
+        raise HTTPException(status_code=403, detail="Mã Secret Code không chính xác")
+
+    is_admin = secret_input == ADMIN_SECRET
+    role = "admin" if is_admin else "user"
+    initial_credits = 500 if is_admin else 200
+
     with get_db() as conn:
         exists = conn.execute(
             "SELECT id FROM users WHERE lower(username) = lower(?)", (username,)
@@ -310,9 +330,9 @@ def register(req: AuthRequest):
         conn.execute(
             """
             INSERT INTO users (username, password_hash, role, credits, token, created_at)
-            VALUES (?, ?, 'user', 200, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (username, req.password, token, now_iso()),
+            (username, req.password, role, initial_credits, token, now_iso()),
         )
         conn.commit()
         user = conn.execute(
@@ -322,7 +342,7 @@ def register(req: AuthRequest):
 
 
 @app.post("/api/login")
-def login(req: AuthRequest):
+def login(req: LoginRequest):
     username = req.username.strip()
     with get_db() as conn:
         user = conn.execute(
