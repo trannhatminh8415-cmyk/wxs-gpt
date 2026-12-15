@@ -229,6 +229,18 @@ def is_user_banned(row: sqlite3.Row) -> tuple[bool, str]:
     return True, ban_reason or "Vi phạm quy định"
 
 
+def format_ban_detail(user: sqlite3.Row, reason: str) -> str:
+    raw_until = row_get(user, "banned_until")
+    dt = parse_iso_utc(raw_until)
+    if dt:
+        until_txt = dt.strftime("%Y-%m-%d %H:%M:%S UTC")
+    elif raw_until:
+        until_txt = str(raw_until)
+    else:
+        until_txt = "Vĩnh viễn"
+    return f"Tài khoản @{user['username']} đã bị cấm (Hết hạn: {until_txt}). Lý do: {reason}"
+
+
 def get_current_user(authorization: Optional[str]) -> sqlite3.Row:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Chưa đăng nhập")
@@ -236,16 +248,13 @@ def get_current_user(authorization: Optional[str]) -> sqlite3.Row:
     if not token:
         raise HTTPException(status_code=401, detail="Token không hợp lệ")
     with get_db() as conn:
+        ensure_users_columns(conn)
         user = conn.execute("SELECT * FROM users WHERE token = ?", (token,)).fetchone()
         if not user:
             raise HTTPException(status_code=401, detail="Phiên đăng nhập đã hết hạn")
         banned, reason = is_user_banned(user)
         if banned:
-            until_txt = row_get(user, "banned_until") or "Vĩnh viễn"
-            raise HTTPException(
-                status_code=403,
-                detail=f"Tài khoản @{user['username']} đang bị cấm ({until_txt}). Lý do: {reason}",
-            )
+            raise HTTPException(status_code=403, detail=format_ban_detail(user, reason))
         if row_get(user, "banned_until") and not banned:
             conn.execute(
                 "UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?",
@@ -297,7 +306,7 @@ async def generate_chat_reply(prompt: str, model_key: str) -> str:
     if OLLAMA_URL:
         model_name = OLLAMA_MODEL_MAP.get(model_key, "llama3.2")
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            async with httpx.AsyncClient(timeout=12.0) as client:
                 resp = await client.post(
                     f"{OLLAMA_URL}/api/chat",
                     json={
@@ -309,15 +318,15 @@ async def generate_chat_reply(prompt: str, model_key: str) -> str:
                 if resp.status_code < 400:
                     data = resp.json()
                     msg = (data.get("message") or {}).get("content")
-                    if msg:
-                        return msg.strip()
+                    if msg and str(msg).strip():
+                        return str(msg).strip()
         except Exception:
             pass
 
     return (
         f"**[WXS-GPT · {model_key}]**\n\n"
-        f"Đã tiếp nhận yêu cầu: `{prompt}`.\n"
-        f"Backend, tài khoản và các lệnh quản trị đang hoạt động bình thường."
+        f"Đã tiếp nhận tin nhắn: `{prompt}`.\n"
+        f"Hệ thống chat và các lệnh quản trị (`/banlist`, `/banned`, `/unban`, `/ogive`) đang hoạt động bình thường."
     )
 
 
@@ -354,6 +363,7 @@ def register(req: RegisterRequest):
     initial_credits = 500 if is_admin else 200
 
     with get_db() as conn:
+        ensure_users_columns(conn)
         exists = conn.execute(
             "SELECT id FROM users WHERE lower(username) = lower(?)", (username,)
         ).fetchone()
@@ -378,6 +388,7 @@ def register(req: RegisterRequest):
 def login(req: LoginRequest):
     username = req.username.strip()
     with get_db() as conn:
+        ensure_users_columns(conn)
         user = conn.execute(
             "SELECT * FROM users WHERE lower(username) = lower(?)", (username,)
         ).fetchone()
@@ -385,11 +396,7 @@ def login(req: LoginRequest):
             raise HTTPException(status_code=401, detail="Sai tên tài khoản hoặc mật khẩu")
         banned, reason = is_user_banned(user)
         if banned:
-            until_txt = row_get(user, "banned_until") or "Vĩnh viễn"
-            raise HTTPException(
-                status_code=403,
-                detail=f"Tài khoản đang bị cấm ({until_txt}). Lý do: {reason}",
-            )
+            raise HTTPException(status_code=403, detail=format_ban_detail(user, reason))
         token = row_get(user, "token") or secrets.token_hex(24)
         conn.execute("UPDATE users SET token = ? WHERE id = ?", (token, user["id"]))
         conn.commit()
@@ -440,6 +447,15 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
 
     model_key = req.model if req.model in OLLAMA_MODEL_MAP else "wormgpt-pro"
     ts = now_iso()
+    user_role = row_get(user, "role", "user")
+    user_credits = int(row_get(user, "credits", 0) or 0)
+    is_slash_cmd = raw_msg.startswith("/")
+
+    if not is_slash_cmd:
+        cost = 5 if model_key == "wormgpt-pro" else 2
+        if user_role != "admin" and user_credits < cost:
+            raise HTTPException(status_code=402, detail="Không đủ credits để gửi tin nhắn")
+        reply_text = await generate_chat_reply(raw_msg, model_key)
 
     try:
         with get_db() as conn:
@@ -476,11 +492,7 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
                 (conv_id, raw_msg, ts),
             )
 
-            reply_text = ""
-            user_role = row_get(user, "role", "user")
-            user_credits = int(row_get(user, "credits", 0) or 0)
-
-            if raw_msg.startswith("/"):
+            if is_slash_cmd:
                 parts = raw_msg.split()
                 cmd = parts[0].lower()
 
@@ -587,14 +599,11 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
             else:
                 cost = 5 if model_key == "wormgpt-pro" else 2
                 if user_role != "admin":
-                    if user_credits < cost:
-                        raise HTTPException(status_code=402, detail="Không đủ credits để gửi tin nhắn")
-                    credits_after = user_credits - cost
+                    credits_after = max(0, user_credits - cost)
                     conn.execute(
                         "UPDATE users SET credits = ? WHERE id = ?",
                         (credits_after, user["id"]),
                     )
-                reply_text = await generate_chat_reply(raw_msg, model_key)
 
             conn.execute(
                 "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)",

@@ -1138,6 +1138,7 @@
     let currentUser = null;
     let currentConvId = null;
     let deferredPrompt = null;
+    let banWatchTimer = null;
 
     const landingPage = document.getElementById('landingPage');
     const authScreen = document.getElementById('authScreen');
@@ -1166,13 +1167,58 @@
     const fontSizeSelect = document.getElementById('fontSizeSelect');
     const gridToggleSelect = document.getElementById('gridToggleSelect');
 
+    function stopBanWatch() {
+      if (banWatchTimer) {
+        clearInterval(banWatchTimer);
+        banWatchTimer = null;
+      }
+    }
+
+    function handleAccountBanned(message) {
+      stopBanWatch();
+      setToken('');
+      currentUser = null;
+      currentConvId = null;
+      authPassword.value = '';
+      authSecretCode.value = '';
+      showAuth();
+      tabLogin.click();
+      authError.textContent = message || 'Tài khoản của bạn đã bị cấm.';
+    }
+
+    function startBanWatch() {
+      stopBanWatch();
+      banWatchTimer = setInterval(async () => {
+        if (!getToken() || appShell.classList.contains('hidden')) return;
+        try {
+          const res = await fetch('/api/me', {
+            headers: { Authorization: `Bearer ${getToken()}` },
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 403) {
+            handleAccountBanned(data.detail);
+          } else if (res.status === 401) {
+            stopBanWatch();
+            setToken('');
+            showAuth();
+          } else if (res.ok && data.user) {
+            renderUserInfo(data.user);
+          }
+        } catch {
+          // Bỏ qua lỗi mạng tạm thời
+        }
+      }, 4000);
+    }
+
     function showLanding() {
+      stopBanWatch();
       appShell.classList.add('hidden');
       authScreen.classList.add('hidden');
       landingPage.classList.remove('hidden');
     }
 
     function showAuth() {
+      stopBanWatch();
       appShell.classList.add('hidden');
       landingPage.classList.add('hidden');
       authScreen.classList.remove('hidden');
@@ -1196,6 +1242,9 @@
       }
       const res = await fetch(path, { ...options, headers });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 403 && getToken() && !path.startsWith('/api/login') && !path.startsWith('/api/register')) {
+        handleAccountBanned(data.detail);
+      }
       if (!res.ok) {
         throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
       }
@@ -1312,6 +1361,7 @@
       authScreen.classList.add('hidden');
       appShell.classList.remove('hidden');
       startNewChat();
+      startBanWatch();
     }
 
     document.getElementById('btnNavLogin').addEventListener('click', showAuth);
@@ -1393,6 +1443,7 @@
     document.getElementById('btnHome').addEventListener('click', showLanding);
 
     document.getElementById('btnLogout').addEventListener('click', () => {
+      stopBanWatch();
       setToken('');
       currentUser = null;
       currentConvId = null;
