@@ -1242,6 +1242,7 @@
     const TOKEN_KEY = 'wxs_gpt_token';
     const SAVED_ACCOUNTS_KEY = 'wxs_gpt_saved_accounts';
     const AUTO_LOGIN_KEY = 'wxs_gpt_auto_login';
+    const MANUAL_LOGOUT_KEY = 'wxs_gpt_manual_logout';
 
     let authMode = 'login';
     let currentUser = null;
@@ -1282,6 +1283,14 @@
     const autoLoginSelect = document.getElementById('autoLoginSelect');
     const fontSizeSelect = document.getElementById('fontSizeSelect');
     const gridToggleSelect = document.getElementById('gridToggleSelect');
+
+    function setManualLogout(flag) {
+      localStorage.setItem(MANUAL_LOGOUT_KEY, flag ? '1' : '0');
+    }
+
+    function isManualLogout() {
+      return localStorage.getItem(MANUAL_LOGOUT_KEY) === '1';
+    }
 
     function getSavedAccounts() {
       try {
@@ -1338,6 +1347,7 @@
           throw new Error('Phản hồi đăng nhập không hợp lệ.');
         }
 
+        setManualLogout(false);
         setToken(data.user.token);
         await enterApp(data.user);
       } catch (err) {
@@ -1365,6 +1375,7 @@
           if (!retryData || !retryData.user || !retryData.user.token) {
             throw new Error('Không thể khôi phục phiên đăng nhập.');
           }
+          setManualLogout(false);
           setToken(retryData.user.token);
           await enterApp(retryData.user);
         } else {
@@ -1435,6 +1446,7 @@
 
     function handleAccountBanned(message) {
       stopBanWatch();
+      setManualLogout(true);
       setToken('');
       currentUser = null;
       currentConvId = null;
@@ -1742,6 +1754,7 @@
 
     document.getElementById('btnLogout').addEventListener('click', () => {
       stopBanWatch();
+      setManualLogout(true);
       setToken('');
       currentUser = null;
       currentConvId = null;
@@ -1801,6 +1814,11 @@
     renderSavedAccounts();
 
     (async () => {
+      if (isManualLogout()) {
+        showAuth();
+        return;
+      }
+
       if (getToken()) {
         try {
           const data = await apiFetch('/api/me');
