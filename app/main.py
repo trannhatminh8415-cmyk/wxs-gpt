@@ -80,6 +80,20 @@ def ensure_users_columns(conn: sqlite3.Connection) -> None:
             conn.execute(sql)
 
 
+def ensure_conversations_columns(conn: sqlite3.Connection) -> None:
+    cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(conversations)").fetchall()
+    }
+    migrations = {
+        "updated_at": "ALTER TABLE conversations ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''",
+        "created_at": "ALTER TABLE conversations ADD COLUMN created_at TEXT NOT NULL DEFAULT ''",
+    }
+    for col_name, sql in migrations.items():
+        if col_name not in cols:
+            conn.execute(sql)
+
+
 def init_db() -> None:
     with get_db() as conn:
         conn.execute(
@@ -106,10 +120,13 @@ def init_db() -> None:
                 user_id INTEGER NOT NULL,
                 title TEXT NOT NULL,
                 model TEXT NOT NULL,
-                created_at TEXT NOT NULL
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL DEFAULT ''
             )
             """
         )
+        ensure_conversations_columns(conn)
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS messages (
@@ -128,12 +145,13 @@ def init_db() -> None:
         ).fetchone()
         if not admin:
             admin_token = secrets.token_hex(24)
+            ts = now_iso()
             conn.execute(
                 """
                 INSERT INTO users (username, password_hash, role, credits, token, created_at)
                 VALUES (?, ?, 'admin', 500, ?, ?)
                 """,
-                ("ADMIN-WOXIANGSI", "admin123", admin_token, now_iso()),
+                ("ADMIN-WOXIANGSI", "admin123", admin_token, ts),
             )
         else:
             conn.execute(
@@ -421,10 +439,12 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
         raise HTTPException(status_code=400, detail="Tin nhắn không được để trống")
 
     model_key = req.model if req.model in OLLAMA_MODEL_MAP else "wormgpt-pro"
+    ts = now_iso()
 
     try:
         with get_db() as conn:
             ensure_users_columns(conn)
+            ensure_conversations_columns(conn)
 
             conv_id = req.conversation_id
             if conv_id is not None:
@@ -438,14 +458,22 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
             if not conv_id:
                 title = raw_msg[:36] + ("..." if len(raw_msg) > 36 else "")
                 cur = conn.execute(
-                    "INSERT INTO conversations (user_id, title, model, created_at) VALUES (?, ?, ?, ?)",
-                    (user["id"], title, model_key, now_iso()),
+                    """
+                    INSERT INTO conversations (user_id, title, model, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (user["id"], title, model_key, ts, ts),
                 )
                 conv_id = cur.lastrowid
+            else:
+                conn.execute(
+                    "UPDATE conversations SET updated_at = ? WHERE id = ?",
+                    (ts, conv_id),
+                )
 
             conn.execute(
                 "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?)",
-                (conv_id, raw_msg, now_iso()),
+                (conv_id, raw_msg, ts),
             )
 
             reply_text = ""
