@@ -87,11 +87,11 @@
       display: none !important;
     }
 
-    /* ================= LANDING PAGE + CAPABILITIES ================= */
+    /* ================= LANDING PAGE ================= */
     .landing-page {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 20px 24px 64px;
+      padding: 20px 24px 72px;
     }
 
     .landing-nav {
@@ -100,42 +100,66 @@
       justify-content: space-between;
       gap: 16px;
       padding: 10px 18px;
-      background: rgba(13, 7, 8, 0.9);
+      background: rgba(13, 7, 8, 0.92);
       border: 1px solid var(--border-dim);
       border-radius: 999px;
-      margin-bottom: 42px;
+      margin-bottom: 46px;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .nav-left-group a,
+    .nav-right-group a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .nav-left-group a:hover,
+    .nav-right-group a:hover {
+      color: var(--text-main);
     }
 
     .nav-brand {
       font-size: 19px;
       font-weight: 700;
-      color: var(--red-bright);
-      text-transform: uppercase;
-      letter-spacing: 1px;
+      color: #ffffff;
+      letter-spacing: 0.6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .nav-links {
+    .nav-brand-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--red-bright) 0%, var(--red-dark) 100%);
+      border: 1px solid var(--red-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #ffffff;
+    }
+
+    .nav-right-group {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
       font-size: 15px;
-      color: var(--text-muted);
-    }
-
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-    }
-
-    .nav-links a:hover {
-      color: var(--text-main);
     }
 
     .btn-nav-login {
       background: linear-gradient(180deg, var(--red-bright) 0%, var(--red-dark) 100%);
       border: 1px solid var(--red-bright);
       border-radius: 999px;
-      padding: 7px 16px;
+      padding: 7px 18px;
       font-size: 15px;
       font-weight: 700;
     }
@@ -143,9 +167,9 @@
     .hero-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: 36px;
+      gap: 38px;
       align-items: center;
-      margin-bottom: 84px;
+      margin-bottom: 86px;
     }
 
     .hero-kicker {
@@ -157,9 +181,9 @@
     }
 
     .hero-title {
-      margin: 0 0 16px;
-      font-size: clamp(36px, 5vw, 56px);
-      line-height: 1.08;
+      margin: 0 0 18px;
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.06;
       font-weight: 700;
       color: #ffffff;
     }
@@ -170,7 +194,7 @@
     }
 
     .hero-desc {
-      margin: 0 0 24px;
+      margin: 0 0 26px;
       font-size: 17px;
       color: var(--text-muted);
       max-width: 520px;
@@ -187,7 +211,7 @@
       background: linear-gradient(180deg, var(--red-bright) 0%, var(--red-dark) 100%);
       border: 1px solid var(--red-bright);
       border-radius: 7px;
-      padding: 12px 20px;
+      padding: 12px 22px;
       font-size: 16px;
       font-weight: 700;
     }
@@ -196,15 +220,19 @@
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: 7px;
-      padding: 12px 20px;
+      padding: 12px 22px;
       font-size: 16px;
       font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
 
     .hero-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 20px;
       font-size: 14px;
       color: var(--text-muted);
     }
@@ -214,7 +242,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -226,9 +254,18 @@
       justify-content: space-between;
       font-size: 15px;
       font-weight: 700;
-      color: var(--red-bright);
+      color: #ffffff;
       border-bottom: 1px solid var(--border-dim);
       padding-bottom: 10px;
+    }
+
+    .preview-badge-v {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
     .preview-user-msg {
@@ -238,7 +275,7 @@
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 15px;
-      max-width: 85%;
+      max-width: 86%;
     }
 
     .preview-bot-box {
@@ -259,23 +296,81 @@
     .preview-steps {
       margin-top: 10px;
       padding: 10px;
-      background: rgba(7, 5, 6, 0.75);
+      background: rgba(7, 5, 6, 0.78);
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       font-size: 14px;
       color: var(--text-main);
     }
 
-    .preview-input-mock {
+    .preview-steps-label {
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .preview-scope-line {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .preview-composer-box {
       background: var(--bg-card);
       border: 1px solid var(--border-dim);
       border-radius: 8px;
       padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-placeholder {
       font-size: 14px;
       color: #7c676a;
+    }
+
+    .preview-toolbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .preview-tools-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-send-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(255, 42, 60, 0.22);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .preview-footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-footer-note a {
+      color: var(--red-bright);
+      text-decoration: none;
     }
 
     .capabilities-section {
@@ -944,25 +1039,32 @@
         grid-template-columns: 1fr;
       }
 
-      .nav-links {
+      .nav-left-group a,
+      .nav-right-group a {
         display: none;
       }
     }
   </style>
 </head>
 <body>
-  <!-- ================= LANDING PAGE + CAPABILITIES ================= -->
+  <!-- ================= LANDING PAGE ================= -->
   <div id="landingPage" class="landing-page">
     <nav class="landing-nav">
-      <div class="nav-brand">✦ WXS-GPT</div>
-      <div class="nav-links">
-        <a href="#capabilities">Capabilities</a>
-        <a href="#preview">Workspace</a>
+      <div class="nav-left-group">
+        <a href="#capabilities">Features</a>
+        <a href="#capabilities">Pricing</a>
       </div>
-      <button id="btnNavLogin" class="btn-nav-login" type="button">Login</button>
+      <div class="nav-brand">
+        <span class="nav-brand-dot">✦</span>
+        <span>WXS-GPT</span>
+      </div>
+      <div class="nav-right-group">
+        <a href="#capabilities">FAQ</a>
+        <button id="btnNavLogin" class="btn-nav-login" type="button">Login</button>
+      </div>
     </nav>
 
-    <section class="hero-grid" id="preview">
+    <section class="hero-grid">
       <div>
         <div class="hero-kicker">✦ WXS-GPT / CYBERSECURITY AI</div>
         <h1 class="hero-title">
@@ -976,9 +1078,7 @@
         </p>
         <div class="hero-actions">
           <button id="btnGetStarted" class="btn-hero-primary" type="button">Get WXS-GPT</button>
-          <a href="#capabilities" class="btn-hero-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">
-            See Capabilities
-          </a>
+          <a href="#capabilities" class="btn-hero-secondary">See Capabilities</a>
         </div>
         <div class="hero-tags">
           <span>● Privacy First</span>
@@ -989,8 +1089,8 @@
 
       <div class="preview-window">
         <div class="preview-header">
-          <span>✦ WXS-GPT</span>
-          <span>V4 · PRO</span>
+          <span>● WXS-GPT</span>
+          <span class="preview-badge-v">V4</span>
         </div>
         <div class="preview-user-msg">
           Build an offensive security assessment plan for my web app's staging environment
@@ -999,14 +1099,26 @@
           <strong>Start with the attack surface.</strong>
           Map the exposed endpoints, identify trust boundaries, and prioritize the paths an attacker could use to gain access.
           <div class="preview-steps">
+            <div class="preview-steps-label">ASSESSMENT PLAN</div>
             <div>01 Map endpoints &amp; entry points</div>
             <div>02 Test authentication &amp; access control</div>
             <div>03 Validate impact &amp; document findings</div>
           </div>
+          <div class="preview-scope-line">Your scope. Your next move.</div>
         </div>
-        <div class="preview-input-mock">
-          <span>Message WXS-GPT...</span>
-          <span>↑</span>
+        <div class="preview-composer-box">
+          <div class="preview-placeholder">Message WXS-GPT...</div>
+          <div class="preview-toolbar">
+            <div class="preview-tools-left">
+              <span>⊕ Internet</span>
+              <span>✧ Reasoning</span>
+            </div>
+            <span class="preview-send-btn">↑</span>
+          </div>
+        </div>
+        <div class="preview-footer-note">
+          <span>Create an account to continue</span>
+          <a href="#capabilities">View plans →</a>
         </div>
       </div>
     </section>
@@ -1031,7 +1143,7 @@
           <div class="cap-icon">∞</div>
           <div class="cap-title">Technical Depth</div>
           <div class="cap-desc">
-            Real answers for security professionals — vulnerability research, exploit theory, defensive hardening — without over-cautious hedging.
+            Real answers for security professionals — vulnerability research, exploit theory, defensive hardening — without the over-cautious hedging of consumer chatbots.
           </div>
         </div>
 
@@ -1055,7 +1167,7 @@
           <div class="cap-icon">↑</div>
           <div class="cap-title">File Upload</div>
           <div class="cap-desc">
-            Attach text, code, configuration, and log files for fast technical analysis.
+            Attach text, code, configuration, and log files. V4 also supports image uploads for visual analysis.
           </div>
         </div>
 
@@ -1063,7 +1175,7 @@
           <div class="cap-icon">&gt;_</div>
           <div class="cap-title">Ethical Hacking</div>
           <div class="cap-desc">
-            Penetration testing, vulnerability analysis, and red team workflow support.
+            Penetration testing, vulnerability analysis, and red team support.
           </div>
         </div>
 
@@ -1071,7 +1183,7 @@
           <div class="cap-icon">🎧</div>
           <div class="cap-title">24/7 Support</div>
           <div class="cap-desc">
-            Continuous workspace availability with moderation and credit controls.
+            Our expert team is online around the clock for your needs.
           </div>
         </div>
       </div>
@@ -1385,7 +1497,7 @@
 
       if (promptSaveAfterRegister) {
         pendingSaveCreds = creds;
-        saveAccountDesc.textContent = `Bạn có muốn lưu tài khoản "${creds.username}" không? Lần sau mở lại trang sẽ tự vào thẳng ứng dụng mà không cần nhập lại tài khoản và mật khẩu.`;
+        saveAccountDesc.textContent = `Bạn có muốn lưu tài khoản "${creds.username}" không? Lần sau mở lại trang sẽ tự vào thẳng ứng dụng mà không cần nhập lại tên tài khoản và mật khẩu.`;
         saveAccountModal.classList.remove('hidden');
       }
     }
