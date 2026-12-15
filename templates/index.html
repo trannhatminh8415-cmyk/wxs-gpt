@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@400;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -35,15 +35,15 @@
 
       --text-main: #f6eeee;
       --text-muted: #a68c8f;
-      --font-ui: 'JetBrains Mono', 'MinecraftLocal', 'Pixelify Sans', 'Courier New', monospace;
+      --font-mc: 'MinecraftLocal', 'Pixelify Sans', 'VT323', 'Courier New', monospace;
     }
 
     *,
     *::before,
     *::after {
       box-sizing: border-box;
-      font-family: var(--font-ui) !important;
-      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mc) !important;
+      font-synthesis-weight: none;
     }
 
     html {
@@ -61,10 +61,10 @@
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 32px 32px;
       color: var(--text-main);
-      font-size: 15px;
-      line-height: 1.5;
-      letter-spacing: 0.2px;
-      -webkit-font-smoothing: antialiased;
+      font-size: 17px;
+      line-height: 1.45;
+      letter-spacing: 0.35px;
+      -webkit-font-smoothing: none;
       -moz-osx-font-smoothing: grayscale;
     }
 
@@ -72,8 +72,9 @@
     input,
     select,
     textarea {
-      font-family: var(--font-ui) !important;
-      font-size: 15px;
+      font-family: var(--font-mc) !important;
+      font-size: 16px;
+      font-weight: 600;
       color: var(--text-main);
       outline: none;
     }
@@ -106,7 +107,7 @@
     }
 
     .nav-brand {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       color: var(--red-bright);
       text-transform: uppercase;
@@ -117,7 +118,7 @@
       display: flex;
       align-items: center;
       gap: 20px;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
     }
 
@@ -135,7 +136,7 @@
       border: 1px solid var(--red-bright);
       border-radius: 999px;
       padding: 7px 16px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
     }
 
@@ -148,7 +149,7 @@
     }
 
     .hero-kicker {
-      font-size: 12px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 1.4px;
       color: var(--red-bright);
@@ -157,7 +158,7 @@
 
     .hero-title {
       margin: 0 0 16px;
-      font-size: clamp(34px, 5vw, 54px);
+      font-size: clamp(36px, 5vw, 56px);
       line-height: 1.08;
       font-weight: 700;
       color: #ffffff;
@@ -170,7 +171,7 @@
 
     .hero-desc {
       margin: 0 0 24px;
-      font-size: 16px;
+      font-size: 17px;
       color: var(--text-muted);
       max-width: 520px;
     }
@@ -187,7 +188,7 @@
       border: 1px solid var(--red-bright);
       border-radius: 7px;
       padding: 12px 20px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
     }
 
@@ -196,7 +197,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 7px;
       padding: 12px 20px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
     }
 
@@ -204,7 +205,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 18px;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-muted);
     }
 
@@ -223,7 +224,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--red-bright);
       border-bottom: 1px solid var(--border-dim);
@@ -236,7 +237,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 15px;
       max-width: 85%;
     }
 
@@ -245,7 +246,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 8px;
       padding: 12px 14px;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
     }
 
@@ -261,7 +262,7 @@
       background: rgba(7, 5, 6, 0.75);
       border: 1px solid var(--border-dim);
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-main);
     }
 
@@ -270,7 +271,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 13px;
+      font-size: 14px;
       color: #7c676a;
       display: flex;
       justify-content: space-between;
@@ -283,7 +284,7 @@
 
     .section-eyebrow {
       text-align: center;
-      font-size: 12px;
+      font-size: 13px;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: var(--red-bright);
@@ -293,7 +294,7 @@
     .section-heading {
       text-align: center;
       margin: 0 0 10px;
-      font-size: clamp(28px, 4vw, 40px);
+      font-size: clamp(30px, 4vw, 42px);
       font-weight: 700;
       color: #ffffff;
     }
@@ -303,7 +304,7 @@
       margin: 0 auto 38px;
       max-width: 600px;
       color: var(--text-muted);
-      font-size: 15px;
+      font-size: 16px;
     }
 
     .cap-grid {
@@ -336,19 +337,19 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 16px;
       margin-bottom: 14px;
     }
 
     .cap-title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
       color: #ffffff;
       margin-bottom: 8px;
     }
 
     .cap-desc {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
       line-height: 1.45;
     }
@@ -364,7 +365,7 @@
 
     .auth-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--bg-panel);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
@@ -380,7 +381,7 @@
     }
 
     .auth-brand {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 700;
       color: var(--red-bright);
       text-transform: uppercase;
@@ -392,7 +393,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       padding: 5px 10px;
-      font-size: 13px;
+      font-size: 14px;
     }
 
     .auth-tabs {
@@ -425,7 +426,7 @@
     }
 
     .field-group label {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-muted);
       text-transform: uppercase;
     }
@@ -435,6 +436,8 @@
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       padding: 10px 12px;
+      font-size: 17px;
+      font-weight: 700;
     }
 
     .field-input:focus {
@@ -442,7 +445,7 @@
     }
 
     .secret-hint {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -461,8 +464,9 @@
     .auth-error {
       margin-top: 10px;
       color: #ff6b78;
-      font-size: 14px;
-      min-height: 20px;
+      font-size: 15px;
+      min-height: 22px;
+      word-break: break-word;
     }
 
     .saved-box {
@@ -475,7 +479,7 @@
     }
 
     .saved-title {
-      font-size: 12px;
+      font-size: 13px;
       text-transform: uppercase;
       color: var(--text-muted);
       letter-spacing: 0.8px;
@@ -493,7 +497,7 @@
     }
 
     .saved-item-name {
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -509,7 +513,7 @@
       border: 1px solid var(--red-bright);
       border-radius: 5px;
       padding: 5px 10px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
     }
 
@@ -518,7 +522,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 5px;
       padding: 5px 8px;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
     }
 
@@ -548,7 +552,7 @@
     }
 
     .brand-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
       color: var(--red-bright);
       text-transform: uppercase;
@@ -560,7 +564,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       padding: 6px 10px;
-      font-size: 13px;
+      font-size: 14px;
       text-transform: uppercase;
     }
 
@@ -574,7 +578,7 @@
       border: 1px solid var(--red-bright);
       border-radius: 6px;
       padding: 11px 14px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.8px;
@@ -587,7 +591,7 @@
 
     .cmd-box {
       margin-top: 16px;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
     }
 
@@ -625,7 +629,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       padding: 7px 10px;
-      font-size: 13px;
+      font-size: 14px;
       text-align: left;
       white-space: nowrap;
       overflow: hidden;
@@ -656,7 +660,7 @@
     }
 
     .user-name {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       text-transform: uppercase;
       overflow: hidden;
@@ -669,19 +673,20 @@
       color: var(--red-bright);
       border-radius: 4px;
       padding: 2px 6px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
     }
 
     .user-credits {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-muted);
       text-transform: uppercase;
     }
 
     .user-credits strong {
       color: var(--text-main);
+      font-size: 16px;
     }
 
     .user-actions {
@@ -697,7 +702,7 @@
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       padding: 8px 10px;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .user-actions button:hover {
@@ -725,13 +730,13 @@
       border: 1px solid var(--border-strong);
       border-radius: 6px;
       padding: 7px 12px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       text-transform: uppercase;
     }
 
     .made-by {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.8px;
@@ -763,7 +768,7 @@
       max-width: min(780px, 92%);
       border-radius: 8px;
       padding: 12px 15px;
-      font-size: 15px;
+      font-size: 17px;
       line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
@@ -781,9 +786,9 @@
 
     .msg-bubble code {
       background: rgba(255, 255, 255, 0.08);
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 4px;
-      font-size: 14px;
+      font-size: 16px;
       color: #ff9aa3;
     }
 
@@ -796,7 +801,7 @@
       width: 100%;
       border-collapse: collapse;
       margin-top: 6px;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .msg-bubble th,
@@ -824,11 +829,14 @@
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       padding: 12px 14px;
-      font-size: 16px;
+      font-size: 18px;
+      font-weight: 700;
     }
 
     .composer-input::placeholder {
       color: #7c676a;
+      font-weight: 400;
+      font-size: 16px;
     }
 
     .composer-input:focus {
@@ -840,7 +848,7 @@
       border: 1px solid var(--red-bright);
       border-radius: 8px;
       padding: 12px 20px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -875,14 +883,14 @@
     }
 
     .modal-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--red-bright);
     }
 
     .modal-desc {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
       line-height: 1.45;
     }
@@ -892,7 +900,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .modal-actions {
@@ -908,7 +916,7 @@
       border-radius: 6px;
       padding: 8px 12px;
       text-transform: uppercase;
-      font-size: 13px;
+      font-size: 14px;
     }
 
     @media (max-width: 980px) {
@@ -1212,9 +1220,9 @@
       <div class="modal-row">
         <span>Cỡ chữ khung chat</span>
         <select id="fontSizeSelect" class="model-select">
-          <option value="14px">Nhỏ (14px)</option>
-          <option value="15px" selected>Mặc định (15px)</option>
-          <option value="17px">Lớn (17px)</option>
+          <option value="16px">Nhỏ (16px)</option>
+          <option value="17px" selected>Mặc định (17px)</option>
+          <option value="19px">Lớn (19px)</option>
         </select>
       </div>
       <div class="modal-row">
@@ -1310,6 +1318,11 @@
 
     async function loginWithCredentials(creds, promptSaveAfterRegister = false) {
       authError.textContent = '';
+      if (!creds || !creds.username || !creds.password) {
+        authError.textContent = 'Thiếu tên tài khoản hoặc mật khẩu đã lưu.';
+        return;
+      }
+
       const data = await apiFetch('/api/login', {
         method: 'POST',
         body: JSON.stringify({
@@ -1317,6 +1330,11 @@
           password: creds.password,
         }),
       });
+
+      if (!data || !data.user || !data.user.token) {
+        throw new Error('Phản hồi đăng nhập không hợp lệ.');
+      }
+
       setToken(data.user.token);
       await enterApp(data.user);
 
@@ -1351,10 +1369,12 @@
         btnQuick.className = 'btn-quick-login';
         btnQuick.textContent = 'Vào ngay';
         btnQuick.addEventListener('click', async () => {
+          authError.textContent = 'Đang đăng nhập...';
           try {
             await loginWithCredentials(acc, false);
           } catch (err) {
-            authError.textContent = err.message;
+            authUsername.value = acc.username;
+            authError.textContent = `Không vào được tài khoản ${acc.username}: ${err.message}. Hãy kiểm tra lại mật khẩu hoặc đăng ký lại nếu DB đã reset.`;
           }
         });
 
@@ -1477,7 +1497,7 @@
         handleAccountBanned(data.detail);
       }
       if (!res.ok) {
-        throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
+        throw new Error(data.detail || data.message || `Lỗi HTTP ${res.status}`);
       }
       return data;
     }
