@@ -35,7 +35,7 @@
 
       --text-main: #f6eeee;
       --text-muted: #a68c8f;
-      --font-mc: 'MinecraftLocal', 'Pixelify Sans', 'VT323', 'Courier New', monospace;
+      --font-mc: 'Pixelify Sans', 'MinecraftLocal', 'VT323', 'Courier New', monospace;
     }
 
     *,
@@ -64,7 +64,7 @@
       font-size: 17px;
       line-height: 1.45;
       letter-spacing: 0.35px;
-      -webkit-font-smoothing: none;
+      -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
@@ -436,8 +436,9 @@
       border: 1px solid var(--border-dim);
       border-radius: 6px;
       padding: 10px 12px;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
+      letter-spacing: 0.6px;
     }
 
     .field-input:focus {
@@ -497,7 +498,7 @@
     }
 
     .saved-item-name {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -686,7 +687,7 @@
 
     .user-credits strong {
       color: var(--text-main);
-      font-size: 16px;
+      font-size: 17px;
     }
 
     .user-actions {
