@@ -438,6 +438,12 @@
       padding: 1px 5px;
       border-radius: 4px;
       font-size: 15px;
+      color: #ff9aa3;
+    }
+
+    .msg-bubble strong {
+      color: #ffffff;
+      font-weight: 700;
     }
 
     .msg-bubble table {
@@ -739,6 +745,12 @@
         .replace(/>/g, '&gt;');
     }
 
+    function formatInlineMarkdown(escapedText) {
+      return escapedText
+        .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`\n]+?)`/g, '<code>$1</code>');
+    }
+
     function renderMarkdownTableIfPresent(text) {
       const lines = text.split('\n');
       const tableLines = lines.filter((l) => l.trim().startsWith('|'));
@@ -750,7 +762,7 @@
           .replace(/^\|/, '')
           .replace(/\|$/, '')
           .split('|')
-          .map((c) => escapeHtml(c.trim()));
+          .map((c) => formatInlineMarkdown(escapeHtml(c.trim())));
 
       const headers = parseRow(tableLines[0]);
       const bodyRows = tableLines.slice(2).map(parseRow);
@@ -766,10 +778,7 @@
     function formatMessageHtml(text) {
       const tableHtml = renderMarkdownTableIfPresent(text);
       if (tableHtml) return tableHtml;
-
-      return escapeHtml(text)
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/`([^`]+)`/g, '<code>$1</code>');
+      return formatInlineMarkdown(escapeHtml(text));
     }
 
     function appendMessage(role, content) {
@@ -828,7 +837,7 @@
       chatStream.innerHTML = '';
       appendMessage(
         'assistant',
-        'Đã tạo cuộc trò chuyện mới. Nhập tin nhắn hoặc lệnh `/banlist`, `/banned @user 7d lý do`, `/unban @user`, `/ogive @user 500`.'
+        'Chào mừng tới **WXS-GPT**. Nhập câu hỏi hoặc dùng các lệnh quản trị: `/banned`, `/banlist`, `/unban`, `/ogive`.'
       );
       loadConversations().catch(() => {});
     }

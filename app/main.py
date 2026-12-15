@@ -16,7 +16,8 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-DB_PATH = DATA_DIR / "wxs_gpt.db"
+DB_PATH = Path(os.getenv("DB_PATH", str(DATA_DIR / "wxs_gpt.db")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 OLLAMA_MODEL_MAP = {
@@ -48,6 +49,24 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def ensure_users_columns(conn: sqlite3.Connection) -> None:
+    cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(users)").fetchall()
+    }
+    migrations = {
+        "role": "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'",
+        "credits": "ALTER TABLE users ADD COLUMN credits INTEGER NOT NULL DEFAULT 500",
+        "token": "ALTER TABLE users ADD COLUMN token TEXT",
+        "banned_until": "ALTER TABLE users ADD COLUMN banned_until TEXT",
+        "ban_reason": "ALTER TABLE users ADD COLUMN ban_reason TEXT",
+        "created_at": "ALTER TABLE users ADD COLUMN created_at TEXT NOT NULL DEFAULT ''",
+    }
+    for col_name, sql in migrations.items():
+        if col_name not in cols:
+            conn.execute(sql)
+
+
 def init_db() -> None:
     with get_db() as conn:
         conn.execute(
@@ -65,6 +84,8 @@ def init_db() -> None:
             )
             """
         )
+        ensure_users_columns(conn)
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS conversations (
@@ -100,6 +121,11 @@ def init_db() -> None:
                 VALUES (?, ?, 'admin', 500, ?, ?)
                 """,
                 ("ADMIN-WOXIANGSI", "admin123", admin_token, now_iso()),
+            )
+        else:
+            conn.execute(
+                "UPDATE users SET role = 'admin' WHERE id = ?",
+                (admin["id"],),
             )
         conn.commit()
 
