@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -35,15 +35,15 @@
 
       --text-main: #f6eeee;
       --text-muted: #a68c8f;
-      --font-mc: 'MinecraftLocal', 'Pixelify Sans', 'VT323', 'Courier New', monospace;
+      --font-ui: 'JetBrains Mono', 'MinecraftLocal', 'Pixelify Sans', 'Courier New', monospace;
     }
 
     *,
     *::before,
     *::after {
       box-sizing: border-box;
-      font-family: var(--font-mc) !important;
-      font-synthesis-weight: none;
+      font-family: var(--font-ui) !important;
+      font-variant-numeric: tabular-nums;
     }
 
     html {
@@ -61,10 +61,10 @@
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 32px 32px;
       color: var(--text-main);
-      font-size: 16px;
-      line-height: 1.45;
-      letter-spacing: 0.3px;
-      -webkit-font-smoothing: none;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: 0.2px;
+      -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
@@ -72,7 +72,7 @@
     input,
     select,
     textarea {
-      font-family: var(--font-mc) !important;
+      font-family: var(--font-ui) !important;
       font-size: 15px;
       color: var(--text-main);
       outline: none;
@@ -763,7 +763,7 @@
       max-width: min(780px, 92%);
       border-radius: 8px;
       padding: 12px 15px;
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
@@ -783,7 +783,7 @@
       background: rgba(255, 255, 255, 0.08);
       padding: 1px 5px;
       border-radius: 4px;
-      font-size: 15px;
+      font-size: 14px;
       color: #ff9aa3;
     }
 
@@ -1212,9 +1212,9 @@
       <div class="modal-row">
         <span>Cỡ chữ khung chat</span>
         <select id="fontSizeSelect" class="model-select">
-          <option value="15px">Nhỏ (15px)</option>
-          <option value="16px" selected>Mặc định (16px)</option>
-          <option value="18px">Lớn (18px)</option>
+          <option value="14px">Nhỏ (14px)</option>
+          <option value="15px" selected>Mặc định (15px)</option>
+          <option value="17px">Lớn (17px)</option>
         </select>
       </div>
       <div class="modal-row">
