@@ -951,7 +951,7 @@
   </style>
 </head>
 <body>
-  <!-- ================= LANDING PAGE + CAPABILITIES GRID ================= -->
+  <!-- ================= LANDING PAGE + CAPABILITIES ================= -->
   <div id="landingPage" class="landing-page">
     <nav class="landing-nav">
       <div class="nav-brand">✦ WXS-GPT</div>
@@ -1317,27 +1317,59 @@
       setSavedAccounts(list);
     }
 
-    async function loginWithCredentials(creds, promptSaveAfterRegister = false) {
+    async function loginWithCredentials(creds, promptSaveAfterRegister = false, allowRecreateOnReset = false) {
       authError.textContent = '';
       if (!creds || !creds.username || !creds.password) {
         authError.textContent = 'Thiếu tên tài khoản hoặc mật khẩu đã lưu.';
         return;
       }
 
-      const data = await apiFetch('/api/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          username: creds.username,
-          password: creds.password,
-        }),
-      });
+      try {
+        const data = await apiFetch('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: creds.username,
+            password: creds.password,
+          }),
+        });
 
-      if (!data || !data.user || !data.user.token) {
-        throw new Error('Phản hồi đăng nhập không hợp lệ.');
+        if (!data || !data.user || !data.user.token) {
+          throw new Error('Phản hồi đăng nhập không hợp lệ.');
+        }
+
+        setToken(data.user.token);
+        await enterApp(data.user);
+      } catch (err) {
+        const msg = String(err.message || '');
+        const looksLikeMissingUserAfterReset =
+          allowRecreateOnReset &&
+          (msg.includes('không tồn tại') || msg.includes('Sai tên tài khoản hoặc mật khẩu'));
+
+        if (looksLikeMissingUserAfterReset) {
+          await apiFetch('/api/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: creds.username,
+              password: creds.password,
+              secret_code: creds.secret_code || '',
+            }),
+          });
+          const retryData = await apiFetch('/api/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              username: creds.username,
+              password: creds.password,
+            }),
+          });
+          if (!retryData || !retryData.user || !retryData.user.token) {
+            throw new Error('Không thể khôi phục phiên đăng nhập.');
+          }
+          setToken(retryData.user.token);
+          await enterApp(retryData.user);
+        } else {
+          throw err;
+        }
       }
-
-      setToken(data.user.token);
-      await enterApp(data.user);
 
       if (promptSaveAfterRegister) {
         pendingSaveCreds = creds;
@@ -1372,10 +1404,10 @@
         btnQuick.addEventListener('click', async () => {
           authError.textContent = 'Đang đăng nhập...';
           try {
-            await loginWithCredentials(acc, false);
+            await loginWithCredentials(acc, false, true);
           } catch (err) {
             authUsername.value = acc.username;
-            authError.textContent = `Không vào được tài khoản ${acc.username}: ${err.message}. Hãy kiểm tra lại mật khẩu hoặc đăng ký lại nếu DB đã reset.`;
+            authError.textContent = `Không vào được tài khoản ${acc.username}: ${err.message}.`;
           }
         });
 
@@ -1648,7 +1680,7 @@
 
       try {
         if (authMode === 'login') {
-          await loginWithCredentials({ username: uname, password: pwd, secret_code: '' }, false);
+          await loginWithCredentials({ username: uname, password: pwd, secret_code: '' }, false, false);
         } else {
           await apiFetch('/api/register', {
             method: 'POST',
@@ -1658,7 +1690,7 @@
               secret_code: secret,
             }),
           });
-          await loginWithCredentials({ username: uname, password: pwd, secret_code: secret }, true);
+          await loginWithCredentials({ username: uname, password: pwd, secret_code: secret }, true, false);
         }
       } catch (err) {
         authError.textContent = err.message;
@@ -1782,7 +1814,7 @@
         const savedList = getSavedAccounts();
         for (const acc of savedList) {
           try {
-            await loginWithCredentials(acc, false);
+            await loginWithCredentials(acc, false, true);
             return;
           } catch {
             // Thử tài khoản lưu tiếp theo nếu có
