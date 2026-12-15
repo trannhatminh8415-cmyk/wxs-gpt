@@ -1125,8 +1125,9 @@
         <div id="authError" class="auth-error"></div>
       </form>
 
+      <!-- Danh sách đăng nhập vào lại tài khoản đã lưu -->
       <div id="savedAccountsBox" class="saved-box hidden">
-        <div class="saved-title">Tài khoản đã lưu trên trình duyệt</div>
+        <div class="saved-title">Đăng nhập vào lại tài khoản đã lưu</div>
         <div id="savedAccountsList"></div>
       </div>
     </div>
@@ -1400,14 +1401,14 @@
         const btnQuick = document.createElement('button');
         btnQuick.type = 'button';
         btnQuick.className = 'btn-quick-login';
-        btnQuick.textContent = 'Vào ngay';
+        btnQuick.textContent = 'Đăng nhập lại';
         btnQuick.addEventListener('click', async () => {
-          authError.textContent = 'Đang đăng nhập...';
+          authError.textContent = 'Đang đăng nhập lại...';
           try {
             await loginWithCredentials(acc, false, true);
           } catch (err) {
             authUsername.value = acc.username;
-            authError.textContent = `Không vào được tài khoản ${acc.username}: ${err.message}.`;
+            authError.textContent = `Không thể đăng nhập lại ${acc.username}: ${err.message}`;
           }
         });
 
