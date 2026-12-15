@@ -46,9 +46,16 @@ for static_candidate in [
 
 
 def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False, timeout=15.0)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def row_get(row: sqlite3.Row, key: str, default=None):
+    try:
+        return row[key]
+    except (KeyError, IndexError):
+        return default
 
 
 def now_iso() -> str:
@@ -158,7 +165,7 @@ class ChatRequest(BaseModel):
 
 def normalize_handle(raw_name: str) -> str:
     cleaned = raw_name.strip().lstrip("@")
-    return re.sub(r"[^a-zA-Z0-9_-]", "", cleaned)
+    return re.sub(r"[^a-zA-Z0-9_.-]", "", cleaned)
 
 
 def parse_duration_to_iso(duration_str: str) -> tuple[Optional[str], str]:
@@ -181,18 +188,27 @@ def parse_duration_to_iso(duration_str: str) -> tuple[Optional[str], str]:
     return until_dt.isoformat(), duration_str
 
 
+def parse_iso_utc(value: Optional[str]) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
 def is_user_banned(row: sqlite3.Row) -> tuple[bool, str]:
-    banned_until = row["banned_until"]
-    if not banned_until and not row["ban_reason"]:
+    banned_until = row_get(row, "banned_until")
+    ban_reason = row_get(row, "ban_reason") or ""
+    if not banned_until and not ban_reason:
         return False, ""
-    if banned_until:
-        try:
-            until_dt = datetime.fromisoformat(banned_until)
-            if datetime.now(timezone.utc) >= until_dt:
-                return False, ""
-        except ValueError:
-            pass
-    return True, row["ban_reason"] or "Vi phạm quy định"
+    until_dt = parse_iso_utc(banned_until)
+    if until_dt and datetime.now(timezone.utc) >= until_dt:
+        return False, ""
+    return True, ban_reason or "Vi phạm quy định"
 
 
 def get_current_user(authorization: Optional[str]) -> sqlite3.Row:
@@ -207,12 +223,12 @@ def get_current_user(authorization: Optional[str]) -> sqlite3.Row:
             raise HTTPException(status_code=401, detail="Phiên đăng nhập đã hết hạn")
         banned, reason = is_user_banned(user)
         if banned:
-            until_txt = user["banned_until"] or "Vĩnh viễn"
+            until_txt = row_get(user, "banned_until") or "Vĩnh viễn"
             raise HTTPException(
                 status_code=403,
                 detail=f"Tài khoản @{user['username']} đang bị cấm ({until_txt}). Lý do: {reason}",
             )
-        if user["banned_until"] and not banned:
+        if row_get(user, "banned_until") and not banned:
             conn.execute(
                 "UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?",
                 (user["id"],),
@@ -226,9 +242,9 @@ def serialize_user(row: sqlite3.Row) -> dict:
     return {
         "id": row["id"],
         "username": row["username"],
-        "role": row["role"],
-        "credits": row["credits"],
-        "token": row["token"],
+        "role": row_get(row, "role", "user"),
+        "credits": int(row_get(row, "credits", 0) or 0),
+        "token": row_get(row, "token"),
     }
 
 
@@ -238,13 +254,12 @@ def format_banlist_table(rows: list[sqlite3.Row]) -> str:
         banned, reason = is_user_banned(r)
         if banned:
             until_display = "Vĩnh viễn"
-            if r["banned_until"]:
-                try:
-                    until_display = datetime.fromisoformat(r["banned_until"]).strftime(
-                        "%Y-%m-%d %H:%M UTC"
-                    )
-                except ValueError:
-                    until_display = r["banned_until"]
+            raw_until = row_get(r, "banned_until")
+            dt = parse_iso_utc(raw_until)
+            if dt:
+                until_display = dt.strftime("%Y-%m-%d %H:%M UTC")
+            elif raw_until:
+                until_display = str(raw_until)
             active_bans.append((r["username"], until_display, reason))
 
     if not active_bans:
@@ -255,7 +270,7 @@ def format_banlist_table(rows: list[sqlite3.Row]) -> str:
         "| --- | --- | --- |",
     ]
     for uname, until_disp, reason in active_bans:
-        safe_reason = reason.replace("|", "/")
+        safe_reason = str(reason).replace("|", "/")
         lines.append(f"| @{uname} | {until_disp} | {safe_reason} |")
     return "\n".join(lines)
 
@@ -316,7 +331,7 @@ def register(req: RegisterRequest):
     if secret_input and secret_input != ADMIN_SECRET:
         raise HTTPException(status_code=403, detail="Mã Secret Code không chính xác")
 
-    is_admin = secret_input == ADMIN_SECRET
+    is_admin = bool(secret_input) and (secret_input == ADMIN_SECRET)
     role = "admin" if is_admin else "user"
     initial_credits = 500 if is_admin else 200
 
@@ -352,12 +367,12 @@ def login(req: LoginRequest):
             raise HTTPException(status_code=401, detail="Sai tên tài khoản hoặc mật khẩu")
         banned, reason = is_user_banned(user)
         if banned:
-            until_txt = user["banned_until"] or "Vĩnh viễn"
+            until_txt = row_get(user, "banned_until") or "Vĩnh viễn"
             raise HTTPException(
                 status_code=403,
                 detail=f"Tài khoản đang bị cấm ({until_txt}). Lý do: {reason}",
             )
-        token = user["token"] or secrets.token_hex(24)
+        token = row_get(user, "token") or secrets.token_hex(24)
         conn.execute("UPDATE users SET token = ? WHERE id = ?", (token, user["id"]))
         conn.commit()
         user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
@@ -407,144 +422,168 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
 
     model_key = req.model if req.model in OLLAMA_MODEL_MAP else "wormgpt-pro"
 
-    with get_db() as conn:
-        conv_id = req.conversation_id
-        if not conv_id:
-            title = raw_msg[:36] + ("..." if len(raw_msg) > 36 else "")
-            cur = conn.execute(
-                "INSERT INTO conversations (user_id, title, model, created_at) VALUES (?, ?, ?, ?)",
-                (user["id"], title, model_key, now_iso()),
+    try:
+        with get_db() as conn:
+            ensure_users_columns(conn)
+
+            conv_id = req.conversation_id
+            if conv_id is not None:
+                existing_conv = conn.execute(
+                    "SELECT id FROM conversations WHERE id = ? AND user_id = ?",
+                    (conv_id, user["id"]),
+                ).fetchone()
+                if not existing_conv:
+                    conv_id = None
+
+            if not conv_id:
+                title = raw_msg[:36] + ("..." if len(raw_msg) > 36 else "")
+                cur = conn.execute(
+                    "INSERT INTO conversations (user_id, title, model, created_at) VALUES (?, ?, ?, ?)",
+                    (user["id"], title, model_key, now_iso()),
+                )
+                conv_id = cur.lastrowid
+
+            conn.execute(
+                "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?)",
+                (conv_id, raw_msg, now_iso()),
             )
-            conv_id = cur.lastrowid
 
-        conn.execute(
-            "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?)",
-            (conv_id, raw_msg, now_iso()),
-        )
+            reply_text = ""
+            user_role = row_get(user, "role", "user")
+            user_credits = int(row_get(user, "credits", 0) or 0)
 
-        reply_text = ""
-        credits_after = user["credits"]
+            if raw_msg.startswith("/"):
+                parts = raw_msg.split()
+                cmd = parts[0].lower()
 
-        if raw_msg.startswith("/"):
-            parts = raw_msg.split()
-            cmd = parts[0].lower()
+                if cmd == "/banlist":
+                    rows = conn.execute("SELECT * FROM users ORDER BY username ASC").fetchall()
+                    reply_text = format_banlist_table(rows)
 
-            if cmd == "/banlist":
-                rows = conn.execute("SELECT * FROM users ORDER BY username ASC").fetchall()
-                reply_text = format_banlist_table(rows)
-
-            elif cmd == "/banned":
-                if user["role"] != "admin":
-                    reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/banned`."
-                elif len(parts) < 3:
-                    reply_text = "Cú pháp đúng: `/banned @user 7d lý do`"
-                else:
-                    target_name = normalize_handle(parts[1])
-                    duration_raw = parts[2]
-                    reason = " ".join(parts[3:]).strip() or "Vi phạm quy định"
-                    until_iso, duration_label = parse_duration_to_iso(duration_raw)
-                    if not duration_label:
-                        reply_text = (
-                            "Thời lượng không hợp lệ. Dùng dạng `10m`, `2h`, `7d`, `2w` hoặc `perm`."
-                        )
+                elif cmd == "/banned":
+                    if user_role != "admin":
+                        reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/banned`."
+                    elif len(parts) < 3:
+                        reply_text = "Cú pháp đúng: `/banned @user 7d lý do`"
                     else:
+                        target_name = normalize_handle(parts[1])
+                        duration_raw = parts[2]
+                        reason = " ".join(parts[3:]).strip() or "Vi phạm quy định"
+                        until_iso, duration_label = parse_duration_to_iso(duration_raw)
+                        if not duration_label:
+                            reply_text = (
+                                "Thời lượng không hợp lệ. Dùng dạng `10m`, `2h`, `7d`, `2w` hoặc `perm`."
+                            )
+                        else:
+                            target = conn.execute(
+                                "SELECT * FROM users WHERE lower(username) = lower(?)",
+                                (target_name,),
+                            ).fetchone()
+                            if not target:
+                                reply_text = f"Không tìm thấy người dùng `@{target_name}`."
+                            elif row_get(target, "role", "user") == "admin":
+                                reply_text = "Không thể cấm tài khoản ADMIN."
+                            else:
+                                conn.execute(
+                                    "UPDATE users SET banned_until = ?, ban_reason = ? WHERE id = ?",
+                                    (until_iso, reason, target["id"]),
+                                )
+                                reply_text = (
+                                    f"Đã cấm `@{target['username']}` ({duration_label}). Lý do: {reason}"
+                                )
+
+                elif cmd == "/unban":
+                    if user_role != "admin":
+                        reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/unban`."
+                    elif len(parts) < 2:
+                        reply_text = "Cú pháp đúng: `/unban @user`"
+                    else:
+                        target_name = normalize_handle(parts[1])
                         target = conn.execute(
                             "SELECT * FROM users WHERE lower(username) = lower(?)",
                             (target_name,),
                         ).fetchone()
                         if not target:
                             reply_text = f"Không tìm thấy người dùng `@{target_name}`."
-                        elif target["role"] == "admin":
-                            reply_text = "Không thể cấm tài khoản ADMIN."
                         else:
                             conn.execute(
-                                "UPDATE users SET banned_until = ?, ban_reason = ? WHERE id = ?",
-                                (until_iso, reason, target["id"]),
+                                "UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?",
+                                (target["id"],),
+                            )
+                            reply_text = f"Đã gỡ cấm cho `@{target['username']}`."
+
+                elif cmd == "/ogive":
+                    if user_role != "admin":
+                        reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/ogive`."
+                    elif len(parts) < 3:
+                        reply_text = "Cú pháp đúng: `/ogive @user 500`"
+                    else:
+                        raw_target = parts[1].strip()
+                        if raw_target.lower() in ("@me", "me"):
+                            target = conn.execute(
+                                "SELECT * FROM users WHERE id = ?",
+                                (user["id"],),
+                            ).fetchone()
+                        else:
+                            target_name = normalize_handle(raw_target)
+                            target = conn.execute(
+                                "SELECT * FROM users WHERE lower(username) = lower(?)",
+                                (target_name,),
+                            ).fetchone()
+
+                        try:
+                            amount = int(parts[2])
+                        except ValueError:
+                            amount = 0
+
+                        if not target:
+                            reply_text = f"Không tìm thấy người dùng `{raw_target}`."
+                        elif amount == 0:
+                            reply_text = "Số credits cộng/trừ phải là số nguyên khác 0."
+                        else:
+                            current_target_credits = int(row_get(target, "credits", 0) or 0)
+                            new_cred = max(0, current_target_credits + amount)
+                            conn.execute(
+                                "UPDATE users SET credits = ? WHERE id = ?",
+                                (new_cred, target["id"]),
                             )
                             reply_text = (
-                                f"Đã cấm `@{target['username']}` ({duration_label}). Lý do: {reason}"
+                                f"Đã cập nhật credits cho `@{target['username']}`: "
+                                f"{'+' if amount > 0 else ''}{amount} -> **{new_cred}** credits."
                             )
-
-            elif cmd == "/unban":
-                if user["role"] != "admin":
-                    reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/unban`."
-                elif len(parts) < 2:
-                    reply_text = "Cú pháp đúng: `/unban @user`"
                 else:
-                    target_name = normalize_handle(parts[1])
-                    target = conn.execute(
-                        "SELECT * FROM users WHERE lower(username) = lower(?)",
-                        (target_name,),
-                    ).fetchone()
-                    if not target:
-                        reply_text = f"Không tìm thấy người dùng `@{target_name}`."
-                    else:
-                        conn.execute(
-                            "UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?",
-                            (target["id"],),
-                        )
-                        reply_text = f"Đã gỡ cấm cho `@{target['username']}`."
-
-            elif cmd == "/ogive":
-                if user["role"] != "admin":
-                    reply_text = "Chỉ tài khoản ADMIN mới có quyền dùng lệnh `/ogive`."
-                elif len(parts) < 3:
-                    reply_text = "Cú pháp đúng: `/ogive @user 500`"
-                else:
-                    target_name = normalize_handle(parts[1])
-                    try:
-                        amount = int(parts[2])
-                    except ValueError:
-                        amount = 0
-                    target = conn.execute(
-                        "SELECT * FROM users WHERE lower(username) = lower(?)",
-                        (target_name,),
-                    ).fetchone()
-                    if not target:
-                        reply_text = f"Không tìm thấy người dùng `@{target_name}`."
-                    elif amount == 0:
-                        reply_text = "Số credits cộng/trừ phải là số nguyên khác 0."
-                    else:
-                        new_cred = max(0, target["credits"] + amount)
-                        conn.execute(
-                            "UPDATE users SET credits = ? WHERE id = ?",
-                            (new_cred, target["id"]),
-                        )
-                        if target["id"] == user["id"]:
-                            credits_after = new_cred
-                        reply_text = (
-                            f"Đã cập nhật credits cho `@{target['username']}`: "
-                            f"{'+' if amount > 0 else ''}{amount} -> **{new_cred}** credits."
-                        )
+                    reply_text = (
+                        f"Không nhận diện được lệnh `{cmd}`. "
+                        f"Các lệnh hỗ trợ: `/banlist`, `/banned @user 7d lý do`, `/unban @user`, `/ogive @user 500`."
+                    )
             else:
-                reply_text = (
-                    f"Không nhận diện được lệnh `{cmd}`. "
-                    f"Các lệnh hỗ trợ: `/banlist`, `/banned @user 7d lý do`, `/unban @user`, `/ogive @user 500`."
-                )
-        else:
-            cost = 5 if model_key == "wormgpt-pro" else 2
-            if user["role"] != "admin":
-                if user["credits"] < cost:
-                    raise HTTPException(status_code=402, detail="Không đủ credits để gửi tin nhắn")
-                credits_after = user["credits"] - cost
-                conn.execute(
-                    "UPDATE users SET credits = ? WHERE id = ?",
-                    (credits_after, user["id"]),
-                )
-            reply_text = await generate_chat_reply(raw_msg, model_key)
+                cost = 5 if model_key == "wormgpt-pro" else 2
+                if user_role != "admin":
+                    if user_credits < cost:
+                        raise HTTPException(status_code=402, detail="Không đủ credits để gửi tin nhắn")
+                    credits_after = user_credits - cost
+                    conn.execute(
+                        "UPDATE users SET credits = ? WHERE id = ?",
+                        (credits_after, user["id"]),
+                    )
+                reply_text = await generate_chat_reply(raw_msg, model_key)
 
-        conn.execute(
-            "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)",
-            (conv_id, reply_text, now_iso()),
-        )
-        conn.commit()
+            conn.execute(
+                "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)",
+                (conv_id, reply_text, now_iso()),
+            )
+            conn.commit()
 
-        refreshed = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
-        return {
-            "conversation_id": conv_id,
-            "reply": reply_text,
-            "user": serialize_user(refreshed),
-        }
+            refreshed = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+            return {
+                "conversation_id": conv_id,
+                "reply": reply_text,
+                "user": serialize_user(refreshed),
+            }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Lỗi xử lý lệnh/tin nhắn: {exc}")
 
 
 if __name__ == "__main__":
