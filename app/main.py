@@ -34,13 +34,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-static_dir = BASE_DIR / "static"
-if static_dir.exists():
-    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+for static_candidate in [BASE_DIR / "frontend" / "static", BASE_DIR / "static", BASE_DIR / "app" / "static"]:
+    if static_candidate.exists():
+        app.mount("/static", StaticFiles(directory=str(static_candidate)), name="static")
+        break
 
 
 def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -276,12 +277,22 @@ async def generate_chat_reply(prompt: str, model_key: str) -> str:
     )
 
 
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
 @app.get("/")
 def serve_index():
-    index_file = BASE_DIR / "index.html"
-    if not index_file.exists():
-        raise HTTPException(status_code=404, detail="Không tìm thấy index.html")
-    return FileResponse(str(index_file))
+    candidates = [
+        BASE_DIR / "templates" / "index.html",
+        BASE_DIR / "frontend" / "index.html",
+        BASE_DIR / "index.html",
+    ]
+    for index_file in candidates:
+        if index_file.exists():
+            return FileResponse(str(index_file))
+    raise HTTPException(status_code=404, detail="Không tìm thấy index.html")
 
 
 @app.post("/api/register")
@@ -514,3 +525,10 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
             "reply": reply_text,
             "user": serialize_user(refreshed),
         }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)
