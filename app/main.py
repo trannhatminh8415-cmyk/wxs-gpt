@@ -11,6 +11,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from groq import AsyncGroq
 from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,11 +21,24 @@ DB_PATH = Path(os.getenv("DB_PATH", str(DATA_DIR / "wxs_gpt.db")))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 ADMIN_SECRET = os.getenv("ADMIN_SECRET", "1211842015").strip()
+DEFAULT_ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123").strip()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL_MAP = {
+    "wormgpt-fast": os.getenv("GROQ_MODEL_FAST", "openai/gpt-oss-20b"),
+    "wormgpt-pro": os.getenv("GROQ_MODEL_PRO", "openai/gpt-oss-120b"),
+    "wormgpt-deep": os.getenv("GROQ_MODEL_DEEP", "openai/gpt-oss-120b"),
+}
+
 OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 OLLAMA_MODEL_MAP = {
     "wormgpt-fast": os.getenv("OLLAMA_MODEL_FAST", "llama3.2"),
     "wormgpt-pro": os.getenv("OLLAMA_MODEL_PRO", "llama3.2"),
+    "wormgpt-deep": os.getenv("OLLAMA_MODEL_DEEP", "llama3.2"),
 }
+
+SUPPORTED_MODELS = set(GROQ_MODEL_MAP.keys()) | set(OLLAMA_MODEL_MAP.keys())
+groq_client = AsyncGroq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 app = FastAPI(title="WXS-GPT")
 app.add_middleware(
@@ -151,7 +165,7 @@ def init_db() -> None:
                 INSERT INTO users (username, password_hash, role, credits, token, created_at)
                 VALUES (?, ?, 'admin', 500, ?, ?)
                 """,
-                ("ADMIN-WOXIANGSI", "admin123", admin_token, ts),
+                ("ADMIN-WOXIANGSI", DEFAULT_ADMIN_PASSWORD, admin_token, ts),
             )
         else:
             conn.execute(
@@ -302,16 +316,60 @@ def format_banlist_table(rows: list[sqlite3.Row]) -> str:
     return "\n".join(lines)
 
 
-async def generate_chat_reply(prompt: str, model_key: str) -> str:
+def build_system_prompt(model_key: str) -> str:
+    if model_key == "wormgpt-deep":
+        return (
+            "Bạn là WXS-GPT ở chế độ Deep. Phân tích kỹ, có cấu trúc rõ ràng, "
+            "giải thích sâu và trả lời bằng tiếng Việt trừ khi người dùng yêu cầu ngôn ngữ khác."
+        )
+    if model_key == "wormgpt-fast":
+        return "Bạn là WXS-GPT ở chế độ Fast. Trả lời ngắn gọn, trực diện và chính xác."
+    return "Bạn là WXS-GPT. Trả lời rõ ràng, mạch lạc và hữu ích."
+
+
+async def generate_chat_reply(prompt: str, model_key: str, history: Optional[list[dict]] = None) -> str:
+    system_prompt = build_system_prompt(model_key)
+    messages = [{"role": "system", "content": system_prompt}]
+    if history:
+        messages.extend(history[-12:])
+    messages.append({"role": "user", "content": prompt})
+
+    groq_error: Optional[Exception] = None
+    if groq_client is not None:
+        primary_model = GROQ_MODEL_MAP.get(model_key, "openai/gpt-oss-120b")
+        effort = (
+            "high"
+            if model_key == "wormgpt-deep"
+            else ("medium" if model_key == "wormgpt-pro" else "low")
+        )
+        for candidate_model in dict.fromkeys([primary_model, "openai/gpt-oss-20b"]):
+            try:
+                kwargs = {
+                    "model": candidate_model,
+                    "messages": messages,
+                    "temperature": 1 if candidate_model.startswith("openai/gpt-oss-") else 0.7,
+                    "max_completion_tokens": 2048,
+                    "top_p": 1,
+                    "stream": False,
+                }
+                if candidate_model.startswith("openai/gpt-oss-"):
+                    kwargs["reasoning_effort"] = effort
+                completion = await groq_client.chat.completions.create(**kwargs)
+                content = (completion.choices[0].message.content or "").strip()
+                if content:
+                    return content
+            except Exception as exc:
+                groq_error = exc
+
     if OLLAMA_URL:
         model_name = OLLAMA_MODEL_MAP.get(model_key, "llama3.2")
         try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
+            async with httpx.AsyncClient(timeout=30.0) as client:
                 resp = await client.post(
                     f"{OLLAMA_URL}/api/chat",
                     json={
                         "model": model_name,
-                        "messages": [{"role": "user", "content": prompt}],
+                        "messages": messages,
                         "stream": False,
                     },
                 )
@@ -323,10 +381,12 @@ async def generate_chat_reply(prompt: str, model_key: str) -> str:
         except Exception:
             pass
 
+    if groq_error is not None:
+        return f"**[WXS-GPT · Groq Error]** `{groq_error}`"
+
     return (
         f"**[WXS-GPT · {model_key}]**\n\n"
-        f"Đã tiếp nhận tin nhắn: `{prompt}`.\n"
-        f"Hệ thống chat và các lệnh quản trị (`/banlist`, `/banned`, `/unban`, `/ogive`) đang hoạt động bình thường."
+        f"Chưa cấu hình `GROQ_API_KEY` (hoặc `OLLAMA_URL`), đang ở chế độ fallback."
     )
 
 
@@ -445,17 +505,35 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
     if not raw_msg:
         raise HTTPException(status_code=400, detail="Tin nhắn không được để trống")
 
-    model_key = req.model if req.model in OLLAMA_MODEL_MAP else "wormgpt-pro"
+    model_key = req.model if req.model in SUPPORTED_MODELS else "wormgpt-pro"
     ts = now_iso()
     user_role = row_get(user, "role", "user")
     user_credits = int(row_get(user, "credits", 0) or 0)
     is_slash_cmd = raw_msg.startswith("/")
 
+    history: list[dict] = []
     if not is_slash_cmd:
-        cost = 5 if model_key == "wormgpt-pro" else 2
+        cost = 5 if model_key in ("wormgpt-pro", "wormgpt-deep") else 2
         if user_role != "admin" and user_credits < cost:
             raise HTTPException(status_code=402, detail="Không đủ credits để gửi tin nhắn")
-        reply_text = await generate_chat_reply(raw_msg, model_key)
+
+        if req.conversation_id is not None:
+            with get_db() as conn:
+                conv_rows = conn.execute(
+                    """
+                    SELECT role, content FROM messages
+                    WHERE conversation_id = ?
+                    ORDER BY id DESC LIMIT 12
+                    """,
+                    (req.conversation_id,),
+                ).fetchall()
+                history = [
+                    {"role": r["role"], "content": r["content"]}
+                    for r in reversed(conv_rows)
+                    if r["role"] in ("user", "assistant")
+                ]
+
+        reply_text = await generate_chat_reply(raw_msg, model_key, history=history)
 
     try:
         with get_db() as conn:
@@ -597,7 +675,7 @@ async def chat(req: ChatRequest, authorization: Optional[str] = Header(default=N
                         f"Các lệnh hỗ trợ: `/banlist`, `/banned @user 7d lý do`, `/unban @user`, `/ogive @user 500`."
                     )
             else:
-                cost = 5 if model_key == "wormgpt-pro" else 2
+                cost = 5 if model_key in ("wormgpt-pro", "wormgpt-deep") else 2
                 if user_role != "admin":
                     credits_after = max(0, user_credits - cost)
                     conn.execute(
