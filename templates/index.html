@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- VOID-GPT Complete UI: Dark-Red Cyber Grid + Lucian #439, #453, #435, #404 + Avatar Menu -->
+<!-- VOID-GPT Complete UI: Dark-Red Cyber Grid + Lucian #439, #453, #435, #404 + Workspace View -->
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -29,7 +29,6 @@
   --ease:cubic-bezier(.2,.8,.2,1);
   --spring:cubic-bezier(.34,1.45,.64,1);
 
-  /* Alias --ux-* để 4 component Lucian bám đúng dark-red grid */
   --ux-page:var(--bg);
   --ux-surface:var(--surface);
   --ux-surface-2:var(--surface-2);
@@ -109,6 +108,16 @@ body{
 
 /* Layout container */
 .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 72px;display:flex;flex-direction:column;gap:44px}
+section[id]{scroll-margin-top:88px}
+
+/* Workspace-only mode */
+body.is-workspace-active .hero,
+body.is-workspace-active #features{display:none}
+body.is-workspace-active .nav-links{display:none}
+body.is-workspace-active .wrap{padding-top:16px;padding-bottom:24px;gap:0}
+body.is-workspace-active .workspace{min-height:calc(100vh - 116px)}
+.back-landing-btn{display:none}
+body.is-workspace-active .back-landing-btn{display:inline-flex}
 
 /* Hero 2 columns */
 .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
@@ -130,7 +139,7 @@ body{
 .pv-pills{display:flex;gap:6px}
 .pill{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;cursor:pointer}
 .pill.is-active{border-color:var(--accent);color:var(--accent-2);background:var(--accent-soft)}
-.pv-send{width:34px;height:34px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
+.pv-send{width:34px;height:34px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:grid;place-items:center}
 
 /* Features grid (7 cards) */
 .section-head{text-align:center;margin-bottom:22px}
@@ -145,14 +154,15 @@ body{
 /* Live VOID-GPT Workspace */
 .workspace{display:grid;grid-template-columns:300px 1fr;border-radius:22px;border:1px solid var(--line-2);background:var(--surface);overflow:hidden;min-height:600px;box-shadow:0 24px 64px -26px var(--shadow-strong)}
 aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--surface-2)}
-.side-top{display:flex;align-items:center;justify-content:space-between}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chat-main{display:flex;flex-direction:column;min-width:0}
 .chat-head{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px}
-#messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:460px}
-.msg{max-width:78%;padding:12px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.5;border:1px solid var(--line);font-size:14px}
+#messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 250px)}
+.msg{max-width:78%;padding:11px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.5;border:1px solid var(--line);font-size:13.5px}
 .msg.user{align-self:flex-end;background:var(--surface-3)}
 .msg.ai{align-self:flex-start;background:var(--surface-2)}
+.msg.error{border-color:color-mix(in srgb,var(--danger) 55%,transparent);color:var(--accent-2)}
 #chatForm{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
 #promptInput{flex:1;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:14px}
 
@@ -188,28 +198,29 @@ aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-directio
 @keyframes u439-rot{to{transform:rotate(360deg)}}
 .u439-live,.u453-live,.u404-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* #453 Thinking shimmer */
-.u453{position:relative;display:none;align-self:flex-start;max-width:78%;padding:8px 12px;border-radius:14px;border:1px solid var(--ux-line);background:var(--ux-surface-2)}
-.u453.is-visible{display:block}
-.u453-w{position:relative;min-width:240px}
-.u453-h{display:inline-flex;align-items:center;gap:8px;height:34px;margin-left:-9px;padding:0 9px;border:0;border-radius:11px;background:none;font-size:14.5px;font-weight:500;color:var(--ux-ink-2);cursor:pointer}
-.u453-ic{flex:none;width:18px;height:18px;color:var(--ux-accent)}
-.u453-ic svg{display:block;width:18px;height:18px;fill:currentColor}
-.u453.is-done .u453-ic{color:var(--ux-ink-3)}
-.u453-tx{display:grid}.u453-tx>span{grid-area:1/1;white-space:nowrap;transition:opacity .4s var(--ux-ease),transform .5s var(--ux-ease),filter .4s var(--ux-ease)}
-.u453-a{background:linear-gradient(100deg,var(--ux-ink-3) 0 36%,var(--ux-ink) 50%,var(--ux-ink-3) 64% 100%);background-size:280% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:u439-sh 1.9s linear infinite}
-.u453-b{opacity:0;transform:translateY(7px);filter:blur(3px)}
-.u453.is-done .u453-a{opacity:0;transform:translateY(-7px);filter:blur(3px)}
-.u453.is-done .u453-b{opacity:1;transform:none;filter:none}
-.u453-cv{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .4s var(--ux-spring)}
-.u453-h[aria-expanded="true"] .u453-cv{transform:rotate(90deg)}
-.u453-pn{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ux-ease)}
-.u453-h[aria-expanded="true"]+.u453-pn{grid-template-rows:1fr}
-.u453-in{min-height:0;overflow:hidden}
-.u453-ls{margin:6px 0 2px 8px;padding:1px 0 1px 16px;border-left:1.5px solid var(--ux-line-2)}
-.u453-ln{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s var(--ux-ease),opacity .4s var(--ux-ease)}
-.u453-ln.is-on{grid-template-rows:1fr;opacity:1}
-.u453-ln>span{min-height:0;overflow:hidden}.u453-ln>span>span{display:block;padding:3px 0;font-size:13px;color:var(--ux-ink-2)}
+/* #453 Thinking shimmer (compact) */
+#thinkingBox.u453{position:relative;display:none;align-self:flex-start;max-width:78%;padding:4px 10px;border-radius:11px;border:1px solid var(--ux-line);background:var(--ux-surface-2);font-size:12.5px}
+#thinkingBox.u453.is-visible{display:block}
+#thinkingBox .u453-w{position:relative;min-width:168px}
+#thinkingBox .u453-h{display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:-6px;padding:0 7px;border:0;border-radius:9px;background:none;font-size:12.5px;font-weight:500;color:var(--ux-ink-2);cursor:pointer}
+#thinkingBox .u453-ic,#thinkingBox .u453-ic svg{flex:none;width:14px;height:14px;color:var(--ux-accent);fill:currentColor}
+#thinkingBox.is-done .u453-ic{color:var(--ux-ink-3)}
+#thinkingBox .u453-tx{display:grid}
+#thinkingBox .u453-tx>span{grid-area:1/1;white-space:nowrap;transition:opacity .35s var(--ux-ease),transform .45s var(--ux-ease),filter .35s var(--ux-ease)}
+#thinkingBox .u453-a{background:linear-gradient(100deg,var(--ux-ink-3) 0 36%,var(--ux-ink) 50%,var(--ux-ink-3) 64% 100%);background-size:280% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:u439-sh 1.9s linear infinite}
+#thinkingBox .u453-b{opacity:0;transform:translateY(5px);filter:blur(2px)}
+#thinkingBox.is-done .u453-a{opacity:0;transform:translateY(-5px);filter:blur(2px)}
+#thinkingBox.is-done .u453-b{opacity:1;transform:none;filter:none}
+#thinkingBox .u453-cv{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .35s var(--ux-spring)}
+#thinkingBox .u453-h[aria-expanded="true"] .u453-cv{transform:rotate(90deg)}
+#thinkingBox .u453-pn{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ux-ease)}
+#thinkingBox .u453-h[aria-expanded="true"]+.u453-pn{grid-template-rows:1fr}
+#thinkingBox .u453-in{min-height:0;overflow:hidden}
+#thinkingBox .u453-ls{margin:4px 0 2px 6px;padding:1px 0 1px 12px;border-left:1.5px solid var(--ux-line-2)}
+#thinkingBox .u453-ln{margin:0;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s var(--ux-ease),opacity .35s var(--ux-ease)}
+#thinkingBox .u453-ln.is-on{grid-template-rows:1fr;opacity:1}
+#thinkingBox .u453-ln>span{min-height:0;overflow:hidden}
+#thinkingBox .u453-ln>span>span{display:block;padding:2px 0;font-size:12px;line-height:17px;color:var(--ux-ink-2)}
 
 /* #435 Toast stack */
 .u435{position:fixed;right:20px;bottom:24px;width:340px;max-width:calc(100vw - 40px);z-index:70;pointer-events:none}
@@ -282,7 +293,7 @@ aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-directio
       <h1>Cybersecurity research.<br><span>Uncensored AI.</span></h1>
       <p>Giao diện dark-red cyber grid kết hợp đầy đủ component Lucian UI (#439, #453, #435, #404), ép câu chào mở đầu ở tin đầu tiên và hỗ trợ Undo khi reset phiên chat.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#workspace">Mở Workspace</a>
+        <a class="btn primary" href="#workspace" id="openWorkspaceBtn">Mở Workspace</a>
         <button class="btn" type="button" id="heroAuthBtn">Tài khoản / Mật khẩu</button>
       </div>
       <div class="hero-badges">
@@ -310,7 +321,7 @@ aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-directio
           <button class="pill is-active" type="button" data-mode="Internet">Internet</button>
           <button class="pill" type="button" data-mode="Reasoning">Reasoning</button>
         </div>
-        <a class="pv-send" href="#workspace" aria-label="Đi tới chat">↑</a>
+        <a class="pv-send" href="#workspace" id="previewWorkspaceBtn" aria-label="Đi tới chat">↑</a>
       </div>
     </div>
   </section>
@@ -333,7 +344,10 @@ aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-directio
 
   <section class="workspace" id="workspace">
     <aside>
-      <div class="side-top"><strong>VOID-GPT</strong><span class="muted">wxs-fast</span></div>
+      <div class="side-top">
+        <strong>VOID-GPT</strong>
+        <button class="btn back-landing-btn" id="backLandingBtn" type="button" style="height:28px;padding:0 10px">Trang chủ</button>
+      </div>
       <div class="side-actions">
         <button class="btn" id="newChatBtn" type="button">Đoạn chat mới</button>
         <button class="btn" id="clearChatBtn" type="button">Xóa đoạn chat</button>
@@ -432,6 +446,21 @@ aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-directio
     try { localStorage.setItem(K, next); } catch(_){}
   });
 })();
+
+/* Workspace view toggle */
+function enterWorkspace(){
+  document.body.classList.add("is-workspace-active");
+  window.scrollTo({ top: 0, behavior: "instant" });
+  document.getElementById("promptInput")?.focus();
+}
+function exitWorkspace(){
+  document.body.classList.remove("is-workspace-active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+["openWorkspaceBtn", "previewWorkspaceBtn"].forEach(id => {
+  document.getElementById(id)?.addEventListener("click", e => { e.preventDefault(); enterWorkspace(); });
+});
+document.getElementById("backLandingBtn")?.addEventListener("click", exitWorkspace);
 
 /* Preview mode pills */
 let activeMode = "Internet";
@@ -580,13 +609,13 @@ const toastController = (function(){
 })();
 
 /* #404 Auth modal */
-(function(){
+const authModalController = (function(){
   const modal = document.getElementById("authModal");
-  const setModal = v => { modal.classList.toggle("is-open", v); modal.setAttribute("aria-hidden", String(!v)); };
-  document.getElementById("openAuthBtn").addEventListener("click", () => setModal(true));
-  document.getElementById("heroAuthBtn").addEventListener("click", () => setModal(true));
-  document.getElementById("closeAuthBtn").addEventListener("click", () => setModal(false));
-  modal.addEventListener("click", e => { if (e.target === modal) setModal(false); });
+  const setOpen = v => { modal.classList.toggle("is-open", v); modal.setAttribute("aria-hidden", String(!v)); };
+  document.getElementById("openAuthBtn").addEventListener("click", () => setOpen(true));
+  document.getElementById("heroAuthBtn").addEventListener("click", () => setOpen(true));
+  document.getElementById("closeAuthBtn").addEventListener("click", () => setOpen(false));
+  modal.addEventListener("click", e => { if (e.target === modal) setOpen(false); });
 
   const root = document.getElementById("signupBox");
   const f = root.querySelector(".u404-f"), inp = root.querySelector(".u404-in"), eye = root.querySelector(".u404-eye");
@@ -612,8 +641,9 @@ const toastController = (function(){
   go.addEventListener("click", () => {
     if (!go.classList.contains("is-awake")) return;
     toastController.show("Đã cập nhật mật khẩu", "Đã hoàn tác", () => { inp.value = ""; sync(); });
-    inp.value = ""; sync(); setModal(false);
+    inp.value = ""; sync(); setOpen(false);
   });
+  return { open: () => setOpen(true) };
 })();
 
 /* VOID-GPT chat + hasGreeted + reset with Undo */
@@ -631,9 +661,9 @@ function formatFirstReply(text){
   const clean = (text || "").trim();
   return clean.startsWith(GREET_PREFIX) ? clean : `${GREET_PREFIX} ${clean}`.trim();
 }
-function appendMessage(role, text){
+function appendMessage(role, text, isError = false){
   const div = document.createElement("div");
-  div.className = `msg ${role === "AI" ? "ai" : "user"}`;
+  div.className = `msg ${role === "AI" ? "ai" : "user"}${isError ? " error" : ""}`;
   div.textContent = text;
   messagesEl.insertBefore(div, thinkingEl);
   messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -669,10 +699,21 @@ formEl.addEventListener("submit", async e => {
   try {
     const res = await fetch("/api/chat", {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: prompt, history, mode: activeMode })
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || data?.detail === "Chưa đăng nhập") {
+      thinkingController.hide();
+      statusEl.textContent = "Chưa đăng nhập";
+      appendMessage("AI", "Phiên chưa đăng nhập — mở modal tài khoản để xác thực.", true);
+      authModalController.open();
+      return;
+    }
+    if (!res.ok) {
+      throw new Error(data?.detail || data?.error || `HTTP ${res.status}`);
+    }
     const rawReply = data.reply ?? data.response ?? data.message ?? JSON.stringify(data);
     const finalReply = formatFirstReply(rawReply);
     thinkingController.finish(["Nhận phản hồi từ wxs-fast", "Áp dụng luật phiên chat", "Xong"]);
@@ -681,7 +722,7 @@ formEl.addEventListener("submit", async e => {
     statusEl.textContent = "Xong";
   } catch (err){
     thinkingController.finish(["Lỗi kết nối /api/chat", err.message]);
-    appendMessage("AI", formatFirstReply(`Lỗi gọi /api/chat: ${err.message}`));
+    appendMessage("AI", `Lỗi gọi /api/chat: ${err.message}`, true);
     statusEl.textContent = "Lỗi";
   }
 });
