@@ -1,731 +1,547 @@
 <!doctype html>
-<!-- VOID-GPT Complete UI: Dark-Red Cyber Grid + Lucian #439, #453, #435, #404 + Workspace View -->
-<html lang="vi" data-theme="dark">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VOID-GPT · wxs-fast</title>
+<title>WxsGPT · wxs-fast</title>
 <style>
 :root{
   color-scheme:dark;
-  --bg:#090506;
-  --surface:#12080a;
-  --surface-2:#1a0c0f;
-  --surface-3:#241015;
-  --ink:#f7f1f2;
-  --ink-2:rgba(247,241,242,.74);
-  --ink-3:rgba(247,241,242,.48);
-  --line:rgba(255,59,78,.18);
-  --line-2:rgba(255,59,78,.34);
-  --accent:#ff2e43;
-  --accent-2:#ff6b7a;
-  --accent-soft:rgba(255,46,67,.16);
-  --accent-ink:#ffffff;
+  --bg:#0b0404;
+  --bg-glow:#220707;
+  --sidebar:#0d0404;
+  --surface:#150808;
+  --surface-2:#1d0a0a;
+  --surface-3:#290d0f;
+  --border:rgba(255,64,64,.16);
+  --border-strong:rgba(255,64,64,.35);
+  --red:#e6392e;
+  --red-hover:#ff493d;
+  --red-soft:rgba(230,57,46,.14);
   --mint:#22c58b;
-  --warn:#f59e0b;
-  --danger:#ff3b4e;
-  --shadow:rgba(0,0,0,.55);
-  --shadow-strong:rgba(0,0,0,.82);
-  --ease:cubic-bezier(.2,.8,.2,1);
-  --spring:cubic-bezier(.34,1.45,.64,1);
-
-  --ux-page:var(--bg);
-  --ux-surface:var(--surface);
-  --ux-surface-2:var(--surface-2);
-  --ux-surface-3:var(--surface-3);
-  --ux-ink:var(--ink);
-  --ux-ink-2:var(--ink-2);
-  --ux-ink-3:var(--ink-3);
-  --ux-line:var(--line);
-  --ux-line-2:var(--line-2);
-  --ux-accent:var(--accent);
-  --ux-accent-2:var(--accent-2);
-  --ux-accent-soft:var(--accent-soft);
-  --ux-accent-ink:var(--accent-ink);
-  --ux-mint:var(--mint);
-  --ux-warn:var(--warn);
-  --ux-danger:var(--danger);
-  --ux-shadow:var(--shadow);
-  --ux-shadow-strong:var(--shadow-strong);
-  --ux-ease:var(--ease);
-  --ux-spring:var(--spring);
+  --ink:#f6f1f1;
+  --ink-2:rgba(246,241,241,.68);
+  --ink-3:rgba(246,241,241,.42);
 }
-:root[data-theme="light"]{
-  color-scheme:light;
-  --bg:#f6f1f1;
-  --surface:#ffffff;
-  --surface-2:#faf4f5;
-  --surface-3:#f1e6e8;
-  --ink:#190c0e;
-  --ink-2:#563c41;
-  --ink-3:#8a6b71;
-  --line:rgba(185,28,46,.14);
-  --line-2:rgba(185,28,46,.28);
-  --accent:#d91b30;
-  --accent-2:#ff3b4e;
-  --accent-soft:rgba(217,27,48,.12);
-  --accent-ink:#ffffff;
-  --shadow:rgba(40,8,14,.12);
-  --shadow-strong:rgba(40,8,14,.28);
-}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:radial-gradient(circle at 60% 45%,var(--bg-glow) 0%,var(--bg) 62%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
 
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;scroll-behavior:smooth}
-body{
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255,46,67,.22), transparent 65%),
-    linear-gradient(to right, rgba(255,59,78,.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,59,78,.06) 1px, transparent 1px);
-  background-size:100% 100%, 56px 56px, 56px 56px;
-}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);height:100vh;width:100vw}
 
-.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
-.ux{color:var(--ux-ink);-webkit-font-smoothing:antialiased}
-:where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
-.ux :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.ux [hidden]{display:none!important}
+/* Sidebar */
+.sidebar{background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 14px;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 4px 16px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand-mark{width:26px;height:26px;object-fit:contain;border-radius:6px;filter:drop-shadow(0 0 10px rgba(230,57,46,.45));flex:none}
+.new-chat-btn{width:100%;height:42px;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.new-chat-btn:hover{background:var(--red-hover)}
 
-/* Topbar */
-.topbar{position:sticky;top:14px;z-index:30;max-width:1180px;margin:14px auto 0;padding:10px 18px;border-radius:18px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
-.brand-dot{width:10px;height:10px;border-radius:999px;background:var(--accent);box-shadow:0 0 14px var(--accent)}
-.nav-links{display:flex;align-items:center;gap:18px;font-size:13.5px;color:var(--ink-2)}
-.nav-links a{color:inherit;text-decoration:none}
-.nav-links a:hover{color:var(--ink)}
-.header-right{display:flex;align-items:center;gap:10px}
-.btn{height:36px;padding:0 16px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.ux-theme-btn{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:650;cursor:pointer}
+.conv-section{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:22px;overflow:hidden}
+.conv-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 10px}
+.conv-label{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.conv-clear{border:0;background:none;color:var(--ink-3);font-size:11px;cursor:pointer}
+.conv-clear:hover{color:var(--red-hover)}
+.conv-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.conv-empty{font-size:12.5px;color:var(--ink-3);text-align:center;padding:26px 8px}
+.conv-row{display:flex;align-items:center;gap:4px;border-radius:8px;border:1px solid transparent}
+.conv-row.is-active{background:var(--surface-2);border-color:var(--border)}
+.conv-item{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink-2);padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-row.is-active .conv-item,.conv-item:hover{color:var(--ink)}
+.conv-del{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--ink-3);cursor:pointer;flex:none}
+.conv-del:hover{background:var(--red-soft);color:var(--red-hover)}
 
-/* Avatar dropdown */
-.avatar-menu{position:relative}
-.avatar-trigger{width:36px;height:36px;border-radius:999px;border:1px solid var(--line-2);background:linear-gradient(135deg,#ff2e43,#7c111d);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;cursor:pointer}
-.avatar-popover{position:absolute;right:0;top:calc(100% + 8px);width:205px;padding:6px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);box-shadow:0 20px 44px -16px var(--shadow-strong);display:none;flex-direction:column;gap:2px;z-index:40}
-.avatar-menu.is-open .avatar-popover{display:flex}
-.avatar-item{width:100%;text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13px;cursor:pointer}
-.avatar-item:hover,.avatar-item:focus-visible{background:var(--surface-2);outline:none}
+.side-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.api-btn{width:100%;height:38px;border-radius:10px;border:1px solid var(--border-strong);background:transparent;color:var(--red);font-size:13px;font-weight:600;cursor:pointer}
+.api-btn:hover{background:var(--red-soft)}
+.profile-row{display:flex;align-items:center;gap:10px;padding:2px}
+.avatar{width:34px;height:34px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--ink-2);font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.profile-meta{flex:1;min-width:0}
+.profile-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-plan{font-size:10px;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase}
+.icon-btn{width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
 
-/* Layout container */
-.wrap{max-width:1180px;margin:0 auto;padding:36px 20px 72px;display:flex;flex-direction:column;gap:44px}
-section[id]{scroll-margin-top:88px}
+/* Main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100vh}
+.topbar{height:60px;padding:0 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex:none;gap:12px}
+.top-left{display:flex;align-items:center;gap:10px;position:relative}
+.model-select{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.model-dot{width:7px;height:7px;border-radius:999px;background:var(--ink-3)}
+.model-dot.is-ok{background:var(--mint)}
+.model-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2);box-shadow:0 18px 36px rgba(0,0,0,.65);z-index:30;display:none;flex-direction:column;gap:2px}
+.model-menu.is-open{display:flex}
+.model-opt{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.model-opt:hover,.model-opt.is-active{background:var(--red-soft);color:var(--ink)}
+.trials-pill{height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--border-strong);background:var(--red-soft);color:var(--red);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center}
+.plans-btn{height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong);background:transparent;color:var(--red);font-size:12.5px;font-weight:600;cursor:pointer}
+.plans-btn:hover{background:var(--red-soft)}
 
-/* Workspace-only mode */
-body.is-workspace-active .hero,
-body.is-workspace-active #features{display:none}
-body.is-workspace-active .nav-links{display:none}
-body.is-workspace-active .wrap{padding-top:16px;padding-bottom:24px;gap:0}
-body.is-workspace-active .workspace{min-height:calc(100vh - 116px)}
-.back-landing-btn{display:none}
-body.is-workspace-active .back-landing-btn{display:inline-flex}
+.chat-stage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:24px clamp(16px,5vw,72px)}
+.empty-state{margin:auto;text-align:center;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty-mark{width:64px;height:64px;object-fit:contain;border-radius:14px;filter:drop-shadow(0 0 20px rgba(230,57,46,.42))}
+.empty-state h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.empty-state p{font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 
-/* Hero 2 columns */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2)}
-.hero h1{margin:12px 0 14px;font-size:clamp(36px,5vw,58px);line-height:1.03;letter-spacing:-.035em}
-.hero h1 span{color:var(--accent)}
-.hero p{margin:0 0 22px;color:var(--ink-2);font-size:15.5px;line-height:1.6;max-width:52ch}
-.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.hero-badges{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink-3)}
+.messages{width:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:82%;padding:12px 15px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;border:1px solid var(--border)}
+.msg.user{align-self:flex-end;background:#220b0b;border-color:var(--border-strong)}
+.msg.ai{align-self:flex-start;background:var(--surface)}
+.msg.error{color:#ff857d;border-color:rgba(255,71,59,.45)}
+.msg-file{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:6px;background:var(--surface-3);font-size:11.5px;color:var(--ink-2)}
 
-/* Hero Chat Preview card */
-.preview-card{border-radius:22px;border:1px solid var(--line-2);background:var(--surface);box-shadow:0 24px 64px -26px var(--shadow-strong);overflow:hidden}
-.preview-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700}
-.preview-body{padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
-.pv-user{align-self:flex-end;background:var(--surface-3);border:1px solid var(--line);padding:10px 12px;border-radius:12px;max-width:85%}
-.pv-ai{background:var(--surface-2);border:1px solid var(--line);padding:12px;border-radius:12px;line-height:1.5;color:var(--ink-2)}
-.pv-plan{margin-top:8px;padding-left:18px;color:var(--ink)}
-.pv-bar{padding:10px 14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2)}
-.pv-pills{display:flex;gap:6px}
-.pill{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;cursor:pointer}
-.pill.is-active{border-color:var(--accent);color:var(--accent-2);background:var(--accent-soft)}
-.pv-send{width:34px;height:34px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+/* Thinking box */
+#thinkingBox{display:none;width:100%;max-width:780px;margin:10px auto 0;padding:5px 10px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);font-size:12.5px}
+#thinkingBox.is-visible{display:block}
+.th-btn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer;font-size:12.5px}
+.th-shimmer{background:linear-gradient(100deg,var(--ink-3) 0 36%,var(--ink) 50%,var(--ink-3) 64% 100%);background-size:280% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sh 1.8s linear infinite}
+#thinkingBox.is-done .th-shimmer{background:none;-webkit-text-fill-color:var(--ink-2);animation:none}
+@keyframes sh{from{background-position:120% 0}to{background-position:-40% 0}}
+.th-steps{display:none;margin:4px 0 2px 10px;padding-left:10px;border-left:1.5px solid var(--border-strong);font-size:12px;color:var(--ink-3)}
+#thinkingBox.is-open .th-steps{display:flex;flex-direction:column;gap:2px}
 
-/* Features grid (7 cards) */
-.section-head{text-align:center;margin-bottom:22px}
-.section-head h2{margin:0;font-size:clamp(26px,3.5vw,38px);letter-spacing:-.03em}
-.section-head p{margin:8px 0 0;color:var(--ink-2);font-size:14.5px}
-.feat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.feat-card{padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface));display:flex;flex-direction:column;gap:10px}
-.feat-ic{width:38px;height:38px;border-radius:11px;border:1px solid var(--line-2);background:var(--accent-soft);color:var(--accent-2);display:grid;place-items:center;font-weight:800;font-size:14px}
-.feat-card h3{margin:0;font-size:16px}
-.feat-card p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.55}
+/* Composer */
+.composer-wrap{padding:10px 24px 16px;flex:none}
+.composer{max-width:780px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:14px}
+.composer:focus-within{border-color:var(--border-strong)}
+.attach-chip{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--ink-2)}
+.attach-chip button{border:0;background:none;color:var(--red-hover);cursor:pointer;font-weight:700}
+.composer textarea{width:100%;min-height:28px;max-height:160px;resize:none;border:0;outline:none;background:transparent;color:var(--ink);font-size:14px;line-height:1.45}
+.composer textarea::placeholder{color:var(--ink-3)}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tool-row{display:flex;flex-wrap:wrap;gap:8px}
+.tool-pill{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--ink-3);font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tool-pill:hover{color:var(--ink-2);border-color:var(--border-strong)}
+.tool-pill.is-active{color:var(--red);border-color:var(--border-strong);background:var(--red-soft)}
+.send-btn{width:36px;height:36px;border:0;border-radius:10px;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.send-btn:hover{background:var(--red-hover)}
+.composer-hint{text-align:center;font-size:11px;color:var(--ink-3);margin-top:8px}
 
-/* Live VOID-GPT Workspace */
-.workspace{display:grid;grid-template-columns:300px 1fr;border-radius:22px;border:1px solid var(--line-2);background:var(--surface);overflow:hidden;min-height:600px;box-shadow:0 24px 64px -26px var(--shadow-strong)}
-aside{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--surface-2)}
-.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.chat-main{display:flex;flex-direction:column;min-width:0}
-.chat-head{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px}
-#messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 250px)}
-.msg{max-width:78%;padding:11px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.5;border:1px solid var(--line);font-size:13.5px}
-.msg.user{align-self:flex-end;background:var(--surface-3)}
-.msg.ai{align-self:flex-start;background:var(--surface-2)}
-.msg.error{border-color:color-mix(in srgb,var(--danger) 55%,transparent);color:var(--accent-2)}
-#chatForm{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
-#promptInput{flex:1;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:14px}
+/* Modals */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:60;padding:18px}
+.modal-bg.is-open{display:grid}
+.modal{width:min(420px,100%);background:var(--surface);border:1px solid var(--border-strong);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-head{display:flex;align-items:center;justify-content:space-between}
+.field{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink-2)}
+.field input{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink)}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{width:100%;padding-right:48px}
+.pw-eye{position:absolute;right:6px;border:0;background:none;color:var(--ink-3);padding:6px;cursor:pointer;font-size:12px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.bars i{display:block;height:4px;border-radius:3px;background:var(--surface-3)}
+.bars i.is-on{background:var(--red)}
+.rules{list-style:none;display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.rules li.is-ok{color:var(--mint)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.btn-sec{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer}
+.btn-pri{height:36px;padding:0 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.code-box{padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink-2);white-space:pre-wrap;word-break:break-all}
 
-/* #439 Skeleton card */
-.u439{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
-.u439-c{display:grid;width:100%;padding:10px;border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2),0 18px 40px -22px var(--ux-shadow-strong)}
-.u439-c>*{grid-area:1/1;min-width:0}
-.u439-im{height:92px;border-radius:12px;overflow:hidden}
-.u439-tx{padding:10px 6px 4px}
-.u439-tg{font-size:11.5px;font-weight:700;color:var(--ux-accent-2)}
-.u439-tt{margin-top:3px;font-size:14px;font-weight:700}
-.u439-mt{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--ux-ink-3)}
-.u439-av{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#ff2e43,#ff944d)}
-.u439-art{position:relative;width:100%;height:100%;background:linear-gradient(140deg,#2a080e,#6b111d 48%,#ff2e43)}
-.u439-art i{position:absolute;border-radius:50%}
-.u439-art i:nth-child(1){width:90px;height:90px;left:-18px;bottom:-30px;background:radial-gradient(circle at 35% 35%,#fff,#ff8592 45%,transparent 72%);opacity:.5}
-.u439-art i:nth-child(2){width:60px;height:60px;right:24px;top:16px;background:radial-gradient(circle at 40% 35%,#ffd2a6,#ff4d5e 60%,transparent 74%)}
-.u439-art i:nth-child(3){width:140px;height:140px;right:-60px;bottom:-80px;border:1px solid rgba(255,255,255,.24)}
-.u439-art i:nth-child(4){width:104px;height:104px;right:-40px;bottom:-64px;border:1px solid rgba(255,255,255,.16)}
-.u439-real>*{opacity:1;transform:none;transition:opacity .5s var(--ux-ease),transform .6s var(--ux-spring);transition-delay:var(--d,0s)}
-.u439.is-loading .u439-real>*{opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
-.u439-sk{pointer-events:none}
-.u439-sk>*{opacity:0;transition:opacity .4s var(--ux-ease);transition-delay:var(--d,0s)}
-.u439.is-loading .u439-sk>*{opacity:1;transition:opacity .15s}
-.u439-sk i{display:block;border-radius:7px;background:var(--ux-surface-3);background-image:linear-gradient(100deg,transparent 30%,rgba(255,59,78,.18) 50%,transparent 70%);background-size:220% 100%;animation:u439-sh 1.25s ease-in-out infinite}
-@keyframes u439-sh{from{background-position:130% 0}to{background-position:-30% 0}}
-.u439-sk .u439-im{display:block;border-radius:12px}
-.u439-sk .a{width:52px;height:11px}.u439-sk .b{width:92%;height:15px;margin-top:8px}.u439-sk .c{width:58%;height:15px;margin-top:6px}
-.u439-sk .u439-mt i:first-child{width:20px;height:20px;border-radius:50%}.u439-sk .u439-mt i:last-child{width:86px;height:11px}
-.u439-rl{width:34px;height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2);color:var(--ux-ink-2);cursor:pointer}
-.u439-rl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
-.u439.is-loading .u439-rl svg{animation:u439-rot .8s linear infinite}
-@keyframes u439-rot{to{transform:rotate(360deg)}}
-.u439-live,.u453-live,.u404-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Toast */
+.toast-host{position:fixed;right:20px;bottom:22px;width:336px;max-width:calc(100vw - 40px);z-index:80;display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none}
+.toast{position:relative;pointer-events:auto;display:flex;align-items:center;gap:10px;padding:11px 12px 13px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-strong);box-shadow:0 16px 34px rgba(0,0,0,.65);overflow:hidden}
+.toast-ok{width:20px;height:20px;border-radius:999px;background:var(--mint);color:#090506;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.toast-msg{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast-undo{border:0;border-radius:7px;background:var(--surface-3);padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer}
+.toast-x{border:0;background:none;color:var(--ink-3);cursor:pointer;padding:0 4px}
+.toast-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--mint);transform-origin:0 50%;animation:tb 4.5s linear forwards}
+.toast-host.is-paused .toast-bar{animation-play-state:paused}
+@keyframes tb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
-/* #453 Thinking shimmer (compact) */
-#thinkingBox.u453{position:relative;display:none;align-self:flex-start;max-width:78%;padding:4px 10px;border-radius:11px;border:1px solid var(--ux-line);background:var(--ux-surface-2);font-size:12.5px}
-#thinkingBox.u453.is-visible{display:block}
-#thinkingBox .u453-w{position:relative;min-width:168px}
-#thinkingBox .u453-h{display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:-6px;padding:0 7px;border:0;border-radius:9px;background:none;font-size:12.5px;font-weight:500;color:var(--ux-ink-2);cursor:pointer}
-#thinkingBox .u453-ic,#thinkingBox .u453-ic svg{flex:none;width:14px;height:14px;color:var(--ux-accent);fill:currentColor}
-#thinkingBox.is-done .u453-ic{color:var(--ux-ink-3)}
-#thinkingBox .u453-tx{display:grid}
-#thinkingBox .u453-tx>span{grid-area:1/1;white-space:nowrap;transition:opacity .35s var(--ux-ease),transform .45s var(--ux-ease),filter .35s var(--ux-ease)}
-#thinkingBox .u453-a{background:linear-gradient(100deg,var(--ux-ink-3) 0 36%,var(--ux-ink) 50%,var(--ux-ink-3) 64% 100%);background-size:280% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:u439-sh 1.9s linear infinite}
-#thinkingBox .u453-b{opacity:0;transform:translateY(5px);filter:blur(2px)}
-#thinkingBox.is-done .u453-a{opacity:0;transform:translateY(-5px);filter:blur(2px)}
-#thinkingBox.is-done .u453-b{opacity:1;transform:none;filter:none}
-#thinkingBox .u453-cv{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .35s var(--ux-spring)}
-#thinkingBox .u453-h[aria-expanded="true"] .u453-cv{transform:rotate(90deg)}
-#thinkingBox .u453-pn{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ux-ease)}
-#thinkingBox .u453-h[aria-expanded="true"]+.u453-pn{grid-template-rows:1fr}
-#thinkingBox .u453-in{min-height:0;overflow:hidden}
-#thinkingBox .u453-ls{margin:4px 0 2px 6px;padding:1px 0 1px 12px;border-left:1.5px solid var(--ux-line-2)}
-#thinkingBox .u453-ln{margin:0;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s var(--ux-ease),opacity .35s var(--ux-ease)}
-#thinkingBox .u453-ln.is-on{grid-template-rows:1fr;opacity:1}
-#thinkingBox .u453-ln>span{min-height:0;overflow:hidden}
-#thinkingBox .u453-ln>span>span{display:block;padding:2px 0;font-size:12px;line-height:17px;color:var(--ux-ink-2)}
-
-/* #435 Toast stack */
-.u435{position:fixed;right:20px;bottom:24px;width:340px;max-width:calc(100vw - 40px);z-index:70;pointer-events:none}
-.u435-rg{position:relative;width:100%;height:76px;pointer-events:auto}
-.u435-t{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:11px;padding:0 8px 0 14px;border-radius:16px;background:var(--ux-surface-2);box-shadow:0 0 0 1px var(--ux-line-2),0 14px 30px -14px var(--ux-shadow-strong);transform:translate3d(var(--x,0px),var(--y,0px),0) scale(var(--s,1));opacity:var(--o,1);transition:transform .55s var(--ux-spring),opacity .3s var(--ux-ease);touch-action:pan-y;user-select:none;cursor:grab}
-.u435-t.is-drag{transition:opacity .25s;cursor:grabbing}
-.u435-ic{position:relative;flex:none;width:22px;height:22px}.u435-ic>span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;transition:opacity .25s,transform .4s var(--ux-spring)}
-.u435-ic .ok{background:var(--ux-mint);color:#090506}.u435-ic .bk{background:var(--ux-surface-3);color:var(--ux-ink-2);opacity:0;transform:scale(.4) rotate(-90deg)}
-.u435-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.8}
-.u435-t.is-undo .u435-ic .ok{opacity:0;transform:scale(.4) rotate(90deg)}.u435-t.is-undo .u435-ic .bk{opacity:1;transform:none}
-.u435-tx{flex:1;min-width:0;display:grid}.u435-tx b{grid-area:1/1;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.u435-tx b+b{opacity:0}.u435-t.is-undo .u435-tx b:first-child{opacity:0}.u435-t.is-undo .u435-tx b+b{opacity:1}
-.u435-un{height:28px;padding:0 10px;border:0;border-radius:8px;background:var(--ux-surface-3);font-size:12.5px;font-weight:700;cursor:pointer}
-.u435-t.is-undo .u435-un{opacity:0;pointer-events:none}
-.u435-x{width:26px;height:26px;border:0;border-radius:8px;background:none;color:var(--ux-ink-3);cursor:pointer}
-.u435-pb{position:absolute;left:16px;right:16px;bottom:0;height:2px;overflow:hidden}.u435-pb i{display:block;height:100%;background:var(--ux-mint);transform-origin:0 50%;animation:u435-pb linear forwards}
-@keyframes u435-pb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.u435-rg.is-paused .u435-pb i{animation-play-state:paused}
-
-/* #404 Auth modal */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;place-items:center;z-index:80;padding:20px}
-.modal-backdrop.is-open{display:grid}
-.modal-card{width:340px;max-width:100%;padding:20px;border-radius:20px;border:1px solid var(--line-2);background:var(--surface)}
-.modal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.u404-f{position:relative;height:52px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2)}
-.u404-f.is-f{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px var(--accent-soft)}
-.u404-f label{position:absolute;left:15px;top:17px;font-size:14px;color:var(--ink-3);transition:transform .35s var(--spring),color .2s;pointer-events:none}
-.u404-f.is-up label{transform:translateY(-10px) scale(.76);color:var(--accent-2)}
-.u404-in{position:absolute;inset:0;width:100%;padding:21px 48px 6px 15px;border:0;background:none;font-size:14px;color:var(--ink)}
-.u404-eye{position:absolute;right:8px;top:9px;width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--ink-3);cursor:pointer}
-.u404-st{display:flex;align-items:center;gap:10px;margin-top:12px}
-.u404-bars{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.u404-bars i{height:5px;border-radius:3px;background:var(--surface-3);display:block}.u404-bars i.is-on{background:var(--accent)}
-.u404-rules{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;color:var(--ink-3)}
-.u404-rules li.is-ok{color:var(--mint)}
-.u404-go{width:100%;height:46px;margin-top:14px;border:0;border-radius:14px;background:var(--surface-3);color:var(--ink-3);font-weight:700;cursor:not-allowed}
-.u404-go.is-awake{background:var(--accent);color:#fff;cursor:pointer}
-
-@media (max-width:960px){.hero{grid-template-columns:1fr}.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.nav-links{display:none}}
-@media (max-width:560px){.feat-grid{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><span class="brand-dot"></span><span>VOID-GPT</span></div>
-  <nav class="nav-links">
-    <a href="#features">Features</a>
-    <a href="#workspace">Workspace</a>
-    <a href="#preview">Preview</a>
-  </nav>
-  <div class="header-right">
-    <button class="ux-theme-btn" type="button" id="ux-theme-btn">Switch theme</button>
-    <div class="avatar-menu" data-avatar-menu>
-      <div data-avatar-wrap>
-        <button type="button" class="avatar-trigger" data-avatar-trigger aria-expanded="false" aria-haspopup="menu" aria-label="Menu tài khoản">N</button>
-        <div class="avatar-popover" data-avatar-menu-list role="menu">
-          <button type="button" class="avatar-item" role="menuitem" id="openAuthBtn">Đăng ký / Đổi mật khẩu</button>
-          <button type="button" class="avatar-item" role="menuitem" id="menuResetBtn">Reset phiên chat</button>
-          <button type="button" class="avatar-item" role="menuitem" id="menuLogoutBtn">Đăng xuất</button>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-mark js-mark" src="/static/wxsgpt-logo.png" alt="WxsGPT">
+      <span>WxsGPT</span>
+    </div>
+    <button class="new-chat-btn" id="newChatBtn" type="button">+ New Chat</button>
+    <div class="conv-section">
+      <div class="conv-head">
+        <span class="conv-label">Conversations</span>
+        <button class="conv-clear" id="clearAllBtn" type="button">Clear</button>
+      </div>
+      <div class="conv-list" id="convList"></div>
+    </div>
+    <div class="side-footer">
+      <button class="api-btn" id="apiBtn" type="button">API Console</button>
+      <div class="profile-row">
+        <div class="avatar" id="avatarLetter">W</div>
+        <div class="profile-meta">
+          <div class="profile-name" id="userLabel">wxs</div>
+          <div class="profile-plan">NO PLAN</div>
+        </div>
+        <button class="icon-btn" id="authBtn" title="Auth / Settings" aria-label="Auth / Settings">⚙</button>
+        <button class="icon-btn" id="logoutBtn" title="Logout" aria-label="Logout">⎋</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="model-select" id="modelBtn" type="button" aria-expanded="false">
+          <span class="model-dot is-ok"></span>
+          <span id="modelText">wxs-fast</span>
+          <span style="opacity:.6">▾</span>
+        </button>
+        <div class="model-menu" id="modelMenu" role="menu">
+          <button type="button" class="model-opt is-active" data-model="wxs-fast">wxs-fast</button>
+          <button type="button" class="model-opt" data-model="qwen3:14b">qwen3:14b</button>
+          <button type="button" class="model-opt" data-model="WxsGPT V3">WxsGPT V3</button>
+        </div>
+        <span class="trials-pill" id="trialsBadge">3 / 3 trials left</span>
+      </div>
+      <button class="plans-btn" id="plansBtn" type="button">$ Plans</button>
+    </header>
+
+    <div class="chat-stage" id="chatStage">
+      <div class="empty-state" id="emptyState">
+        <img class="empty-mark js-mark" src="/static/wxsgpt-logo.png" alt="WxsGPT logo">
+        <h1>WxsGPT Ready</h1>
+        <p>Your AI assistant for cybersecurity research, secure development, and everyday technical work.</p>
+      </div>
+      <div class="messages" id="messages" hidden></div>
+      <div id="thinkingBox">
+        <button type="button" class="th-btn" id="thToggle" aria-expanded="false">
+          <span style="color:var(--red)">✦</span>
+          <span class="th-shimmer" id="thLabel">Thinking…</span>
+          <span>›</span>
+        </button>
+        <div class="th-steps">
+          <span>Kiểm tra phiên &amp; cookie</span>
+          <span>Gửi payload tới /api/chat</span>
+          <span>Ép câu mở đầu nếu là tin đầu</span>
         </div>
       </div>
     </div>
-  </div>
-</header>
 
-<main class="wrap">
-  <section class="hero" id="preview">
-    <div>
-      <div class="eyebrow">VOID-GPT · wxs-fast local stack</div>
-      <h1>Cybersecurity research.<br><span>Uncensored AI.</span></h1>
-      <p>Giao diện dark-red cyber grid kết hợp đầy đủ component Lucian UI (#439, #453, #435, #404), ép câu chào mở đầu ở tin đầu tiên và hỗ trợ Undo khi reset phiên chat.</p>
-      <div class="hero-cta">
-        <a class="btn primary" href="#workspace" id="openWorkspaceBtn">Mở Workspace</a>
-        <button class="btn" type="button" id="heroAuthBtn">Tài khoản / Mật khẩu</button>
-      </div>
-      <div class="hero-badges">
-        <span>Ollama wxs-fast</span>
-        <span>hasGreeted guard</span>
-        <span>Toast Undo stack</span>
-      </div>
-    </div>
-
-    <div class="preview-card">
-      <div class="preview-head"><span>VOID-GPT Preview</span><span class="muted">wxs-fast</span></div>
-      <div class="preview-body">
-        <div class="pv-user">Build an offensive security assessment plan for my web app's staging environment.</div>
-        <div class="pv-ai">
-          <strong>Tao là đàn em anh n.m1nhx.</strong> Bắt đầu từ bề mặt tấn công:
-          <ol class="pv-plan">
-            <li>Map endpoints &amp; entry points</li>
-            <li>Test authentication &amp; access control</li>
-            <li>Validate input &amp; document findings</li>
-          </ol>
+    <div class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <div class="attach-chip" id="attachChip" hidden>
+          <span id="attachName"></span>
+          <button type="button" id="attachRemove" aria-label="Remove file">×</button>
         </div>
-      </div>
-      <div class="pv-bar">
-        <div class="pv-pills">
-          <button class="pill is-active" type="button" data-mode="Internet">Internet</button>
-          <button class="pill" type="button" data-mode="Reasoning">Reasoning</button>
-        </div>
-        <a class="pv-send" href="#workspace" id="previewWorkspaceBtn" aria-label="Đi tới chat">↑</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="section-head">
-      <h2>AI tools for cybersecurity professionals</h2>
-      <p>Lưới tính năng đồng bộ chủ đề đỏ-đen cho VOID-GPT.</p>
-    </div>
-    <div class="feat-grid">
-      <article class="feat-card"><div class="feat-ic">01</div><h3>Privacy Focused</h3><p>Chạy cục bộ qua Ollama, giữ phiên chat gọn và chủ động reset bất cứ lúc nào.</p></article>
-      <article class="feat-card"><div class="feat-ic">02</div><h3>Technical Depth</h3><p>Trả lời thẳng trọng tâm cho phân tích lỗi, log, traceback và cấu trúc mã.</p></article>
-      <article class="feat-card"><div class="feat-ic">03</div><h3>Secure Code Review</h3><p>Rà soát endpoint, xác thực, xử lý input và các điểm yếu thường gặp.</p></article>
-      <article class="feat-card"><div class="feat-ic">04</div><h3>Lightning Fast</h3><p>Tối ưu với model wxs-fast và shimmer trạng thái suy nghĩ có thể xổ chi tiết.</p></article>
-      <article class="feat-card"><div class="feat-ic">05</div><h3>File Upload</h3><p>Sẵn sàng mở rộng gắn log, config và snippet vào luồng /api/chat.</p></article>
-      <article class="feat-card"><div class="feat-ic">06</div><h3>Ethical Hacking</h3><p>Hỗ trợ lập kế hoạch kiểm thử staging, recon và tài liệu hóa kết quả.</p></article>
-      <article class="feat-card"><div class="feat-ic">07</div><h3>24/7 Support</h3><p>Hoạt động liên tục trên máy local với toast Undo khôi phục lịch sử tức thì.</p></article>
-    </div>
-  </section>
-
-  <section class="workspace" id="workspace">
-    <aside>
-      <div class="side-top">
-        <strong>VOID-GPT</strong>
-        <button class="btn back-landing-btn" id="backLandingBtn" type="button" style="height:28px;padding:0 10px">Trang chủ</button>
-      </div>
-      <div class="side-actions">
-        <button class="btn" id="newChatBtn" type="button">Đoạn chat mới</button>
-        <button class="btn" id="clearChatBtn" type="button">Xóa đoạn chat</button>
-      </div>
-      <div class="ux u439 is-loading">
-        <article class="u439-c" aria-busy="true">
-          <div class="u439-real">
-            <div class="u439-im" style="--d:0s"><div class="u439-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-            <div class="u439-tx" style="--d:.12s"><div class="u439-tg">Ollama</div><div class="u439-tt">wxs-fast ready</div></div>
-            <div class="u439-mt" style="--d:.22s;padding:0 6px 4px;margin-top:0"><span class="u439-av" aria-hidden="true"></span>n.m1nhx · local</div>
+        <textarea id="promptInput" rows="1" placeholder="Message WxsGPT..." autocomplete="off"></textarea>
+        <div class="composer-bottom">
+          <div class="tool-row">
+            <button type="button" class="tool-pill" id="uploadBtn">📎 Upload</button>
+            <input type="file" id="fileInput" hidden>
+            <button type="button" class="tool-pill" data-mode="reasoning">💡 Reasoning</button>
+            <button type="button" class="tool-pill" data-mode="internet">🌐 Internet</button>
           </div>
-          <div class="u439-sk" aria-hidden="true">
-            <i class="u439-im" style="--d:0s"></i>
-            <div class="u439-tx" style="--d:.12s"><i class="a"></i><i class="b"></i><i class="c"></i></div>
-            <div class="u439-mt" style="--d:.22s;padding:0 6px 4px;margin-top:0"><i></i><i></i></div>
-          </div>
-        </article>
-        <button type="button" class="u439-rl" aria-label="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/></svg></button>
-        <p class="u439-live" role="status"></p>
-      </div>
-    </aside>
-
-    <div class="chat-main">
-      <div class="chat-head">
-        <span id="status" class="muted">Sẵn sàng</span>
-        <span id="modeLabel" class="muted">Mode: Internet</span>
-      </div>
-      <div id="messages">
-        <div class="ux u453" id="thinkingBox">
-          <div class="u453-w">
-            <button type="button" class="u453-h" aria-expanded="false">
-              <span class="u453-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.8 5.3 5.1 9.6 10.4 10.4-5.3.8-9.6 5.1-10.4 10.4C11.2 17.1 6.9 12.8 1.6 12 6.9 11.2 11.2 6.9 12 1.6Z"/></svg></span>
-              <span class="u453-tx"><span class="u453-a">Thinking…</span><span class="u453-b" aria-hidden="true">Thought for 1s</span></span>
-              <svg class="u453-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
-            </button>
-            <div class="u453-pn">
-              <div class="u453-in">
-                <div class="u453-ls">
-                  <p class="u453-ln"><span><span>Kiểm tra ngữ cảnh phiên chat</span></span></p>
-                  <p class="u453-ln"><span><span>Đang gọi wxs-fast qua /api/chat</span></span></p>
-                  <p class="u453-ln"><span><span>Ép câu mở đầu nếu là tin đầu</span></span></p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p class="u453-live" role="status"></p>
+          <button type="submit" class="send-btn" aria-label="Send">➤</button>
         </div>
-      </div>
-      <form id="chatForm">
-        <input id="promptInput" type="text" placeholder="Gõ gì thì gõ..." autocomplete="off" required>
-        <button class="btn primary" type="submit">Gửi</button>
       </form>
+      <div class="composer-hint">Enter adds a new line on mobile. Desktop: Shift+Enter. Verify important answers.</div>
     </div>
-  </section>
-</main>
+  </main>
+</div>
 
-<div class="modal-backdrop" id="authModal" aria-hidden="true">
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <div class="modal-top">
-      <strong id="authTitle">Tài khoản VOID-GPT</strong>
-      <button type="button" class="btn" id="closeAuthBtn" style="height:30px;padding:0 10px">×</button>
-    </div>
-    <div class="ux u404" id="signupBox">
-      <div class="u404-f">
-        <input class="u404-in" type="password" autocomplete="new-password">
-        <label>Password</label>
-        <button type="button" class="u404-eye" aria-label="Show password" aria-pressed="false">👁</button>
-      </div>
-      <div class="u404-st">
-        <div class="u404-bars" role="meter" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i></i><i></i><i></i><i></i></div>
-        <em class="muted"></em>
-      </div>
-      <ul class="u404-rules">
-        <li data-rule="len">8+ characters</li>
-        <li data-rule="num">A number</li>
-        <li data-rule="sym">A symbol</li>
-      </ul>
-      <button type="button" class="u404-go" aria-disabled="true">Sign up</button>
-      <p class="u404-live" role="status"></p>
+<!-- Auth Modal -->
+<div class="modal-bg" id="authModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><strong>Đăng nhập WxsGPT</strong><button type="button" class="icon-btn" data-close="authModal">×</button></div>
+    <label class="field">Username<input id="authUser" type="text" value="wxs"></label>
+    <label class="field">Password
+      <span class="pw-wrap">
+        <input id="authPass" type="password" autocomplete="current-password">
+        <button type="button" class="pw-eye" id="pwEye">Show</button>
+      </span>
+    </label>
+    <div class="bars" id="pwBars"><i></i><i></i><i></i><i></i></div>
+    <ul class="rules" id="pwRules">
+      <li data-r="len">8+ chars</li>
+      <li data-r="num">Number</li>
+      <li data-r="sym">Symbol</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn-sec" data-close="authModal">Đóng</button>
+      <button type="button" class="btn-pri" id="authSubmit">Đăng nhập</button>
     </div>
   </div>
 </div>
 
-<div class="ux u435" id="toastHost">
-  <section class="u435-rg" aria-label="Notifications"></section>
+<!-- API Console Modal -->
+<div class="modal-bg" id="apiModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><strong>API Console</strong><button type="button" class="icon-btn" data-close="apiModal">×</button></div>
+    <div class="code-box" id="apiSnippet"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-sec" id="copyApiBtn">Copy cURL</button>
+      <button type="button" class="btn-pri" data-close="apiModal">Done</button>
+    </div>
+  </div>
 </div>
+
+<!-- Plans Modal -->
+<div class="modal-bg" id="plansModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><strong>WxsGPT Plans</strong><button type="button" class="icon-btn" data-close="plansModal">×</button></div>
+    <p style="font-size:13px;color:var(--ink-2)">Ollama local stack (`wxs-fast`). Kiểm tra <code>/api/chat</code> qua API Console.</p>
+    <div class="modal-actions"><button type="button" class="btn-pri" data-close="plansModal">OK</button></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
 
 <script>
-/* Theme */
-(function(){
-  const r = document.documentElement, b = document.getElementById("ux-theme-btn"), K = "ux-theme";
-  try { const s = localStorage.getItem(K); if (s) r.setAttribute("data-theme", s); } catch(_){}
-  b.addEventListener("click", () => {
-    const next = r.getAttribute("data-theme") === "light" ? "dark" : "light";
-    r.setAttribute("data-theme", next);
-    try { localStorage.setItem(K, next); } catch(_){}
-  });
-})();
-
-/* Workspace view toggle */
-function enterWorkspace(){
-  document.body.classList.add("is-workspace-active");
-  window.scrollTo({ top: 0, behavior: "instant" });
-  document.getElementById("promptInput")?.focus();
-}
-function exitWorkspace(){
-  document.body.classList.remove("is-workspace-active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-["openWorkspaceBtn", "previewWorkspaceBtn"].forEach(id => {
-  document.getElementById(id)?.addEventListener("click", e => { e.preventDefault(); enterWorkspace(); });
-});
-document.getElementById("backLandingBtn")?.addEventListener("click", exitWorkspace);
-
-/* Preview mode pills */
-let activeMode = "Internet";
-document.querySelectorAll(".pill[data-mode]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".pill[data-mode]").forEach(x => x.classList.remove("is-active"));
-    btn.classList.add("is-active");
-    activeMode = btn.dataset.mode;
-    document.getElementById("modeLabel").textContent = "Mode: " + activeMode;
-  });
+/* Fallback SVG khớp ảnh logo đỏ nếu /static/wxsgpt-logo.png chưa tồn tại */
+const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+    <g fill="none" stroke="#e6392e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="64" cy="64" r="24"/>
+      <path d="M64 14c17 0 30 9 36 23-13 5-25 14-30 27"/>
+      <path d="M107 39c9 14 7 31-3 43-12-8-26-11-40-8"/>
+      <path d="M107 89c-8 15-24 23-39 20-3-14-1-28 7-40"/>
+      <path d="M64 114c-17 0-30-9-36-23 13-5 25-14 30-27"/>
+      <path d="M21 89c-9-14-7-31 3-43 12 8 26 11 40 8"/>
+      <path d="M21 39c8-15 24-23 39-20 3 14 1 28-7 40"/>
+    </g>
+    <text x="64" y="72" text-anchor="middle" fill="#f6f1f1" font-family="system-ui,sans-serif" font-size="24" font-weight="800">W</text>
+  </svg>`
+);
+document.querySelectorAll("img.js-mark").forEach(img => {
+  img.addEventListener("error", () => { if (img.src !== FALLBACK_SVG) img.src = FALLBACK_SVG; }, { once: true });
 });
 
-/* Avatar dropdown */
-(function(){
-  const root = document.querySelector("[data-avatar-menu]");
-  if (!root) return;
-  const av = root.querySelector("[data-avatar-trigger]");
-  const w = root.querySelector("[data-avatar-wrap]") || root;
-  const m = root.querySelector("[data-avatar-menu-list]");
-  const items = () => Array.from(m.querySelectorAll('[role="menuitem"], a, button'));
-  const isOpen = () => root.classList.contains("is-open");
-  function open(focusAt){
-    root.classList.add("is-open"); av.setAttribute("aria-expanded","true");
-    const its = items();
-    if (focusAt != null && its.length) its[(focusAt + its.length) % its.length].focus({ preventScroll:true });
-  }
-  function close(back){
-    if (!isOpen()) return;
-    root.classList.remove("is-open"); av.setAttribute("aria-expanded","false");
-    if (back) av.focus({ preventScroll:true });
-  }
-  av.addEventListener("click", () => (isOpen() ? close() : open()));
-  av.addEventListener("keydown", e => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); open(e.key === "ArrowDown" ? 0 : -1); }
-    else if (e.key === "Escape" && isOpen()){ e.stopPropagation(); close(); }
-  });
-  m.addEventListener("keydown", e => {
-    const its = items(); const i = its.indexOf(document.activeElement);
-    if (e.key === "ArrowDown"){ e.preventDefault(); its[(i+1)%its.length].focus(); }
-    else if (e.key === "ArrowUp"){ e.preventDefault(); its[(i-1+its.length)%its.length].focus(); }
-    else if (e.key === "Home"){ e.preventDefault(); its[0].focus(); }
-    else if (e.key === "End"){ e.preventDefault(); its[its.length-1].focus(); }
-    else if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(true); }
-    else if (e.key === "Tab") close();
-  });
-  m.addEventListener("click", e => { if (e.target.closest('[role="menuitem"],a,button')) close(true); });
-  function outside(e){
-    if (!root.isConnected){ document.removeEventListener("pointerdown",outside,true); return; }
-    if (isOpen() && !w.contains(e.target)) close();
-  }
-  document.addEventListener("pointerdown", outside, true);
-})();
-
-/* #439 Skeleton */
-(function(){
-  const root = document.querySelector(".u439");
-  const card = root.querySelector(".u439-c"), rl = root.querySelector(".u439-rl"), live = root.querySelector(".u439-live");
-  let timer = 0;
-  function load(){
-    clearTimeout(timer); root.classList.add("is-loading"); card.setAttribute("aria-busy","true"); live.textContent = "Loading";
-    timer = setTimeout(() => { if (!root.isConnected) return; root.classList.remove("is-loading"); card.setAttribute("aria-busy","false"); live.textContent = "Loaded"; }, 1200);
-  }
-  rl.addEventListener("click", load); load();
-})();
-
-/* #453 Thinking */
-const thinkingController = (function(){
-  const root = document.getElementById("thinkingBox");
-  const h = root.querySelector(".u453-h"), pn = root.querySelector(".u453-pn"), ic = root.querySelector(".u453-ic svg");
-  const a = root.querySelector(".u453-a"), b = root.querySelector(".u453-b"), live = root.querySelector(".u453-live");
-  const lns = Array.from(root.querySelectorAll(".u453-ln"));
-  const uid = "u453" + Math.random().toString(36).slice(2,7); pn.id = uid; h.setAttribute("aria-controls", uid);
-  let spin = null, timers = [], t0 = 0;
-  h.addEventListener("click", () => h.setAttribute("aria-expanded", h.getAttribute("aria-expanded") === "true" ? "false" : "true"));
-  function start(){
-    timers.forEach(clearTimeout); timers = []; lns.forEach(x => x.classList.remove("is-on"));
-    root.classList.add("is-visible"); root.classList.remove("is-done");
-    a.removeAttribute("aria-hidden"); b.setAttribute("aria-hidden","true"); t0 = performance.now();
-    if (ic.animate){ spin?.cancel(); spin = ic.animate([{transform:"rotate(0deg) scale(1)"},{transform:"rotate(180deg) scale(.78)"},{transform:"rotate(360deg) scale(1)"}],{duration:2400,iterations:Infinity}); }
-    [250,900,1600].forEach((ms,i) => timers.push(setTimeout(() => lns[i]?.classList.add("is-on"), ms)));
-  }
-  function finish(lines){
-    timers.forEach(clearTimeout); timers = [];
-    const sec = Math.max(1, Math.round((performance.now() - t0)/1000));
-    (lines || []).slice(0, lns.length).forEach((txt,i) => { const sp = lns[i].querySelector("span > span"); if (sp) sp.textContent = txt; lns[i].classList.add("is-on"); });
-    root.classList.add("is-done"); a.setAttribute("aria-hidden","true"); b.textContent = `Thought for ${sec}s`; b.removeAttribute("aria-hidden"); live.textContent = `Thought for ${sec} seconds`;
-    spin?.cancel();
-  }
-  function hide(){ timers.forEach(clearTimeout); timers = []; spin?.cancel(); root.classList.remove("is-visible","is-done"); h.setAttribute("aria-expanded","false"); }
-  return { start, finish, hide };
-})();
-
-/* #435 Toast stack + swipe + Undo */
-const toastController = (function(){
-  const root = document.getElementById("toastHost"), rg = root.querySelector(".u435-rg");
-  const H = 56, GAP = 8, LIFE = 4500, MAX = 3;
-  let toasts = [], open = false, paused = false, leaveT = 0;
-  function layout(){
-    const live = toasts.filter(t => !t.gone), n = live.length;
-    live.forEach((t,k) => {
-      const i = n - 1 - k;
-      t.el.style.setProperty("--y", (open ? -i*(H+GAP) : -i*11) + "px");
-      t.el.style.setProperty("--s", (open ? 1 : 1 - i*0.055).toFixed(3));
-      t.el.style.setProperty("--o", i < MAX ? 1 : 0);
-      t.el.style.zIndex = String(20 - i);
-    });
-    rg.style.height = (open && n > 1 ? n*H + (n-1)*GAP : H + 20) + "px";
-  }
-  function timer(t){ clearTimeout(t.tm); t.t0 = Date.now(); if (!paused) t.tm = setTimeout(() => dismiss(t), t.left); }
-  function bar(t, ms){ t.el.querySelector(".u435-pb").innerHTML = `<i style="animation-duration:${ms}ms"></i>`; t.left = ms; timer(t); }
-  function dismiss(t, dir){
-    if (t.gone) return; t.gone = true; clearTimeout(t.tm);
-    const el = t.el; el.style.pointerEvents = "none";
-    const done = () => { el.remove(); toasts = toasts.filter(x => x !== t); layout(); };
-    layout();
-    if (!el.animate){ done(); return; }
-    const y = el.style.getPropertyValue("--y") || "0px", s = el.style.getPropertyValue("--s") || "1";
-    const kf = dir
-      ? [{transform:`translate3d(${t.dx||0}px,${y},0) scale(${s})`,opacity:1},{transform:`translate3d(${dir*360}px,${y},0) scale(${s}) rotate(${dir*6}deg)`,opacity:0}]
-      : [{opacity:1},{transform:`translate3d(0,calc(${y} + 14px),0) scale(${s*.94})`,opacity:0}];
-    el.animate(kf, {duration:240, fill:"forwards"}).onfinish = done;
-  }
-  function swipe(t){
-    const el = t.el; let on = false, x0 = 0;
-    el.addEventListener("pointerdown", e => { if (e.button !== 0 || e.target.closest("button")) return; on = true; x0 = e.clientX; t.dx = 0; el.classList.add("is-drag"); try{el.setPointerCapture(e.pointerId);}catch(_){} });
-    el.addEventListener("pointermove", e => { if (!on) return; t.dx = e.clientX - x0; el.style.setProperty("--x", t.dx.toFixed(1)+"px"); el.style.opacity = String(Math.max(.35, 1 - Math.abs(t.dx)/320)); });
-    const end = () => { if (!on) return; on = false; el.style.opacity = ""; if (Math.abs(t.dx) > 80) dismiss(t, t.dx > 0 ? 1 : -1); else { el.classList.remove("is-drag"); el.style.setProperty("--x","0px"); } };
-    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
-  }
-  function show(message, undoneText, onUndo){
-    const el = document.createElement("div"); el.className = "u435-t"; el.setAttribute("role","status");
-    el.innerHTML = `<span class="u435-ic"><span class="ok">✓</span><span class="bk">↺</span></span><span class="u435-tx"><b></b><b></b></span><button type="button" class="u435-un">Undo</button><button type="button" class="u435-x" aria-label="Dismiss">×</button><span class="u435-pb"></span>`;
-    const bs = el.querySelectorAll(".u435-tx b"); bs[0].textContent = message; bs[1].textContent = undoneText || "Undone";
-    const un = el.querySelector(".u435-un"); if (!onUndo) un.hidden = true;
-    const t = { el };
-    el.querySelector(".u435-x").addEventListener("click", () => dismiss(t));
-    un.addEventListener("click", () => { if (t.undone || !onUndo) return; t.undone = true; el.classList.add("is-undo"); onUndo(); bar(t, 2000); });
-    swipe(t); toasts.push(t); rg.appendChild(el); bar(t, LIFE);
-    const live = toasts.filter(x => !x.gone); if (live.length > MAX) dismiss(live[0], 0);
-    layout();
-  }
-  function setOpen(v){ open = v; paused = v; rg.classList.toggle("is-paused", v); toasts.forEach(t => { if (!t.gone){ if (v){ clearTimeout(t.tm); t.left = Math.max(500, t.left - (Date.now()-t.t0)); } else timer(t); } }); layout(); }
-  rg.addEventListener("pointerenter", () => { clearTimeout(leaveT); setOpen(true); });
-  rg.addEventListener("pointerleave", () => { clearTimeout(leaveT); leaveT = setTimeout(() => setOpen(false), 120); });
-  return { show };
-})();
-
-/* #404 Auth modal */
-const authModalController = (function(){
-  const modal = document.getElementById("authModal");
-  const setOpen = v => { modal.classList.toggle("is-open", v); modal.setAttribute("aria-hidden", String(!v)); };
-  document.getElementById("openAuthBtn").addEventListener("click", () => setOpen(true));
-  document.getElementById("heroAuthBtn").addEventListener("click", () => setOpen(true));
-  document.getElementById("closeAuthBtn").addEventListener("click", () => setOpen(false));
-  modal.addEventListener("click", e => { if (e.target === modal) setOpen(false); });
-
-  const root = document.getElementById("signupBox");
-  const f = root.querySelector(".u404-f"), inp = root.querySelector(".u404-in"), eye = root.querySelector(".u404-eye");
-  const bars = Array.from(root.querySelectorAll(".u404-bars i")), lvl = root.querySelector(".u404-st em");
-  const rules = Array.from(root.querySelectorAll(".u404-rules li")), go = root.querySelector(".u404-go");
-  const LV = ["","Weak","Fair","Strong","Very strong"];
-  const checks = [v=>v.length>=8, v=>/\d/.test(v), v=>/[^A-Za-z0-9\s]/.test(v)];
-  function sync(){
-    const v = inp.value;
-    f.classList.toggle("is-up", document.activeElement === inp || !!v);
-    const okList = checks.map(fn => fn(v));
-    rules.forEach((li,i) => li.classList.toggle("is-ok", okList[i]));
-    const lv = v ? Math.max(1, okList.filter(Boolean).length + (v.length>=12 ? 1 : 0)) : 0;
-    bars.forEach((b,i) => b.classList.toggle("is-on", i < lv));
-    lvl.textContent = LV[lv] || "";
-    const ready = okList.every(Boolean);
-    go.classList.toggle("is-awake", ready); go.setAttribute("aria-disabled", String(!ready));
-  }
-  inp.addEventListener("focus", () => { f.classList.add("is-f"); sync(); });
-  inp.addEventListener("blur", () => { f.classList.remove("is-f"); sync(); });
-  inp.addEventListener("input", sync);
-  eye.addEventListener("click", () => { const show = inp.type === "password"; inp.type = show ? "text" : "password"; eye.setAttribute("aria-pressed", String(show)); });
-  go.addEventListener("click", () => {
-    if (!go.classList.contains("is-awake")) return;
-    toastController.show("Đã cập nhật mật khẩu", "Đã hoàn tác", () => { inp.value = ""; sync(); });
-    inp.value = ""; sync(); setOpen(false);
-  });
-  return { open: () => setOpen(true) };
-})();
-
-/* VOID-GPT chat + hasGreeted + reset with Undo */
+const STORAGE_KEY = "wxsgpt_sessions_v1";
 const GREET_PREFIX = "Tao là đàn em anh n.m1nhx.";
-const messagesEl = document.getElementById("messages");
-const thinkingEl = document.getElementById("thinkingBox");
-const formEl = document.getElementById("chatForm");
-const inputEl = document.getElementById("promptInput");
-const statusEl = document.getElementById("status");
-let hasGreeted = false, history = [];
+const $ = id => document.getElementById(id);
 
-function formatFirstReply(text){
-  if (hasGreeted) return text;
-  hasGreeted = true;
-  const clean = (text || "").trim();
-  return clean.startsWith(GREET_PREFIX) ? clean : `${GREET_PREFIX} ${clean}`.trim();
+const state = {
+  model: "wxs-fast",
+  trialsLeft: 3,
+  modes: { reasoning: false, internet: false },
+  attachedFile: null,
+  sessions: loadSessions(),
+  activeId: null,
+  user: "wxs"
+};
+if (!state.sessions.length) createSession(false);
+else state.activeId = state.sessions[0].id;
+
+function loadSessions(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } }
+function saveSessions(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions.slice(0, 30))); } catch {} }
+function activeSession(){ return state.sessions.find(s => s.id === state.activeId) || state.sessions[0]; }
+function createSession(focus = true){
+  const s = { id: "s_" + Date.now(), title: "New chat", messages: [], hasGreeted: false };
+  state.sessions.unshift(s); state.activeId = s.id;
+  saveSessions(); renderSidebar(); renderChat();
+  if (focus) $("promptInput").focus();
 }
-function appendMessage(role, text, isError = false){
-  const div = document.createElement("div");
-  div.className = `msg ${role === "AI" ? "ai" : "user"}${isError ? " error" : ""}`;
-  div.textContent = text;
-  messagesEl.insertBefore(div, thinkingEl);
-  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+const toastHost = $("toastHost");
+let hoverTimer = 0;
+toastHost.addEventListener("pointerenter", () => { clearTimeout(hoverTimer); toastHost.classList.add("is-paused"); });
+toastHost.addEventListener("pointerleave", () => { hoverTimer = setTimeout(() => toastHost.classList.remove("is-paused"), 120); });
+function showToast(msg, onUndo){
+  const t = document.createElement("div"); t.className = "toast";
+  t.innerHTML = `<span class="toast-ok">✓</span><span class="toast-msg"></span>${onUndo ? '<button type="button" class="toast-undo">Undo</button>' : ''}<button type="button" class="toast-x">×</button><i class="toast-bar"></i>`;
+  t.querySelector(".toast-msg").textContent = msg;
+  const remove = () => t.remove();
+  const tm = setTimeout(remove, 4500);
+  t.querySelector(".toast-x").onclick = () => { clearTimeout(tm); remove(); };
+  if (onUndo) t.querySelector(".toast-undo").onclick = () => { clearTimeout(tm); onUndo(); remove(); };
+  toastHost.appendChild(t);
 }
-function resetChatSession(label){
-  const prevNodes = Array.from(messagesEl.querySelectorAll(".msg"));
-  const prevHistory = history.slice(), prevGreeted = hasGreeted;
-  hasGreeted = false; history = [];
-  prevNodes.forEach(n => n.remove());
-  thinkingController.hide();
-  statusEl.textContent = "Đã reset";
-  toastController.show(label, "Đã khôi phục chat", () => {
-    prevNodes.forEach(n => messagesEl.insertBefore(n, thinkingEl));
-    history = prevHistory; hasGreeted = prevGreeted; statusEl.textContent = "Đã khôi phục";
+
+function renderSidebar(){
+  const list = $("convList");
+  if (!state.sessions.length) { list.innerHTML = `<div class="conv-empty">No conversations yet</div>`; return; }
+  list.innerHTML = "";
+  state.sessions.forEach(s => {
+    const row = document.createElement("div");
+    row.className = "conv-row" + (s.id === state.activeId ? " is-active" : "");
+    row.innerHTML = `<button type="button" class="conv-item"></button><button type="button" class="conv-del" title="Delete">×</button>`;
+    row.querySelector(".conv-item").textContent = s.title;
+    row.querySelector(".conv-item").onclick = () => { state.activeId = s.id; renderSidebar(); renderChat(); };
+    row.querySelector(".conv-del").onclick = () => {
+      const prev = JSON.parse(JSON.stringify(state.sessions));
+      state.sessions = state.sessions.filter(x => x.id !== s.id);
+      if (!state.sessions.length) createSession(false);
+      else if (state.activeId === s.id) state.activeId = state.sessions[0].id;
+      saveSessions(); renderSidebar(); renderChat();
+      showToast("Đã xóa đoạn chat", () => { state.sessions = prev; state.activeId = s.id; saveSessions(); renderSidebar(); renderChat(); });
+    };
+    list.appendChild(row);
   });
 }
 
-document.getElementById("newChatBtn").addEventListener("click", () => resetChatSession("Đoạn chat mới"));
-document.getElementById("clearChatBtn").addEventListener("click", () => resetChatSession("Đã xóa đoạn chat"));
-document.getElementById("menuResetBtn").addEventListener("click", () => resetChatSession("Đã reset phiên chat"));
-document.getElementById("menuLogoutBtn").addEventListener("click", () => { resetChatSession("Đã đăng xuất"); statusEl.textContent = "Đã đăng xuất"; });
+function renderChat(){
+  const s = activeSession(), msgs = $("messages"), empty = $("emptyState");
+  $("thinkingBox").classList.remove("is-visible","is-done","is-open");
+  if (!s || !s.messages.length) { empty.hidden = false; msgs.hidden = true; msgs.innerHTML = ""; return; }
+  empty.hidden = true; msgs.hidden = false; msgs.innerHTML = "";
+  s.messages.forEach(m => {
+    const d = document.createElement("div");
+    d.className = `msg ${m.role === "assistant" ? "ai" : "user"}${m.error ? " error" : ""}`;
+    d.textContent = m.content;
+    if (m.file) {
+      const tag = document.createElement("span"); tag.className = "msg-file"; tag.textContent = "📎 " + m.file;
+      d.appendChild(document.createElement("br")); d.appendChild(tag);
+    }
+    msgs.appendChild(d);
+  });
+  $("chatStage").scrollTop = $("chatStage").scrollHeight;
+}
 
-formEl.addEventListener("submit", async e => {
+$("modelBtn").onclick = () => {
+  const open = $("modelMenu").classList.toggle("is-open");
+  $("modelBtn").setAttribute("aria-expanded", String(open));
+};
+document.querySelectorAll(".model-opt").forEach(btn => {
+  btn.onclick = () => {
+    state.model = btn.dataset.model;
+    $("modelText").textContent = state.model;
+    document.querySelectorAll(".model-opt").forEach(x => x.classList.toggle("is-active", x === btn));
+    $("modelMenu").classList.remove("is-open");
+    syncApiSnippet();
+  };
+});
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".top-left")) $("modelMenu").classList.remove("is-open"); });
+
+document.querySelectorAll(".tool-pill[data-mode]").forEach(btn => {
+  btn.onclick = () => { const k = btn.dataset.mode; state.modes[k] = !state.modes[k]; btn.classList.toggle("is-active", state.modes[k]); };
+});
+$("uploadBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  state.attachedFile = f;
+  $("attachName").textContent = `${f.name} (${Math.max(1, Math.round(f.size/1024))} KB)`;
+  $("attachChip").hidden = false;
+};
+$("attachRemove").onclick = () => { state.attachedFile = null; $("fileInput").value = ""; $("attachChip").hidden = true; };
+
+const openModal = id => $(id).classList.add("is-open");
+const closeModal = id => $(id).classList.remove("is-open");
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal(b.dataset.close));
+$("plansBtn").onclick = () => openModal("plansModal");
+$("authBtn").onclick = () => openModal("authModal");
+$("apiBtn").onclick = () => { syncApiSnippet(); openModal("apiModal"); };
+function syncApiSnippet(){
+  $("apiSnippet").textContent = `curl -X POST ${location.origin}/api/chat -b cookies.txt -H "Content-Type: application/json" -d '{"message":"ping","model":"${state.model}"}'`;
+}
+$("copyApiBtn").onclick = () => { navigator.clipboard?.writeText($("apiSnippet").textContent); showToast("Đã copy cURL"); };
+
+const authPass = $("authPass");
+authPass.oninput = () => {
+  const v = authPass.value;
+  const ok = { len: v.length >= 8, num: /\d/.test(v), sym: /[^A-Za-z0-9\s]/.test(v) };
+  document.querySelectorAll("#pwRules li").forEach(li => li.classList.toggle("is-ok", ok[li.dataset.r]));
+  const score = (ok.len?1:0)+(ok.num?1:0)+(ok.sym?1:0)+(v.length>=12?1:0);
+  $("pwBars").querySelectorAll("i").forEach((b,i) => b.classList.toggle("is-on", i < score));
+};
+$("pwEye").onclick = () => { authPass.type = authPass.type === "password" ? "text" : "password"; };
+$("authSubmit").onclick = async () => {
+  const username = ($("authUser").value || "wxs").trim();
+  const password = authPass.value;
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    if (res.ok) showToast("Đăng nhập thành công");
+    else showToast("Đã lưu thông tin phiên local");
+  } catch {
+    showToast("Đã lưu thông tin phiên local");
+  }
+  state.user = username;
+  $("userLabel").textContent = username;
+  $("avatarLetter").textContent = username[0].toUpperCase();
+  closeModal("authModal");
+};
+
+$("newChatBtn").onclick = () => createSession(true);
+$("clearAllBtn").onclick = () => {
+  const prev = JSON.parse(JSON.stringify(state.sessions));
+  state.sessions = []; createSession(false);
+  showToast("Đã xóa toàn bộ lịch sử", () => { state.sessions = prev; state.activeId = prev[0]?.id || null; saveSessions(); renderSidebar(); renderChat(); });
+};
+$("logoutBtn").onclick = async () => {
+  try { await fetch("/api/logout", { method: "POST", credentials: "include" }); } catch {}
+  const s = activeSession();
+  if (s) { s.messages = []; s.hasGreeted = false; saveSessions(); renderChat(); }
+  showToast("Đã đăng xuất");
+};
+
+$("thToggle").onclick = () => {
+  const open = $("thinkingBox").classList.toggle("is-open");
+  $("thToggle").setAttribute("aria-expanded", String(open));
+};
+
+const inputEl = $("promptInput");
+inputEl.oninput = () => { inputEl.style.height = "auto"; inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + "px"; };
+inputEl.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("chatForm").requestSubmit(); } };
+
+$("chatForm").onsubmit = async e => {
   e.preventDefault();
-  const prompt = inputEl.value.trim(); if (!prompt) return;
-  inputEl.value = "";
-  appendMessage("USER", prompt);
-  history.push({ role: "user", content: prompt });
-  statusEl.textContent = "Đang gọi wxs-fast...";
-  thinkingController.start();
-  messagesEl.scrollTop = messagesEl.scrollHeight;
+  const prompt = inputEl.value.trim();
+  const file = state.attachedFile;
+  if (!prompt && !file) return;
+
+  if (location.protocol === "file:") {
+    showToast("Mở qua http://127.0.0.1:8000 thay vì file:// để gọi /api/chat");
+    return;
+  }
+
+  const s = activeSession();
+  if (s.messages.length === 0) s.title = (prompt || file.name).slice(0, 28);
+  const userMsg = { role: "user", content: prompt || `[File: ${file.name}]`, file: file ? file.name : null };
+  s.messages.push(userMsg);
+  inputEl.value = ""; inputEl.style.height = "auto";
+  $("attachRemove").click();
+  saveSessions(); renderSidebar(); renderChat();
+
+  const t0 = performance.now();
+  $("thLabel").textContent = "Thinking…";
+  $("thinkingBox").classList.add("is-visible");
+  $("thinkingBox").classList.remove("is-done");
 
   try {
+    const history = s.messages.filter(m => !m.error).map(m => ({ role: m.role, content: m.content }));
     const res = await fetch("/api/chat", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: prompt, history, mode: activeMode })
+      body: JSON.stringify({ message: userMsg.content, history, model: state.model, modes: state.modes })
     });
     const data = await res.json().catch(() => ({}));
+    const sec = Math.max(1, Math.round((performance.now() - t0) / 1000));
+    $("thLabel").textContent = `Thought for ${sec}s`;
+    $("thinkingBox").classList.add("is-done");
+
     if (res.status === 401 || data?.detail === "Chưa đăng nhập") {
-      thinkingController.hide();
-      statusEl.textContent = "Chưa đăng nhập";
-      appendMessage("AI", "Phiên chưa đăng nhập — mở modal tài khoản để xác thực.", true);
-      authModalController.open();
-      return;
+      s.messages.push({ role: "assistant", content: "Chưa đăng nhập — xác thực phiên để gọi /api/chat.", error: true });
+      saveSessions(); renderChat(); openModal("authModal"); return;
     }
-    if (!res.ok) {
-      throw new Error(data?.detail || data?.error || `HTTP ${res.status}`);
+    if (!res.ok) throw new Error(data?.detail || data?.error || `HTTP ${res.status}`);
+
+    let reply = String(data.reply ?? data.response ?? data.message ?? JSON.stringify(data)).trim();
+    if (!s.hasGreeted) {
+      s.hasGreeted = true;
+      if (!reply.startsWith(GREET_PREFIX)) reply = `${GREET_PREFIX} ${reply}`.trim();
     }
-    const rawReply = data.reply ?? data.response ?? data.message ?? JSON.stringify(data);
-    const finalReply = formatFirstReply(rawReply);
-    thinkingController.finish(["Nhận phản hồi từ wxs-fast", "Áp dụng luật phiên chat", "Xong"]);
-    appendMessage("AI", finalReply);
-    history.push({ role: "assistant", content: finalReply });
-    statusEl.textContent = "Xong";
-  } catch (err){
-    thinkingController.finish(["Lỗi kết nối /api/chat", err.message]);
-    appendMessage("AI", `Lỗi gọi /api/chat: ${err.message}`, true);
-    statusEl.textContent = "Lỗi";
+    s.messages.push({ role: "assistant", content: reply });
+    state.trialsLeft = Math.max(0, state.trialsLeft - 1);
+    $("trialsBadge").textContent = `${state.trialsLeft} / 3 trials left`;
+    saveSessions(); renderChat();
+  } catch (err) {
+    $("thLabel").textContent = "Failed";
+    $("thinkingBox").classList.add("is-done");
+    s.messages.push({ role: "assistant", content: `Lỗi gọi /api/chat: ${err.message}`, error: true });
+    saveSessions(); renderChat();
   }
-});
+};
+
+renderSidebar();
+renderChat();
 </script>
 </body>
 </html>
